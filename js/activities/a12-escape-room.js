@@ -80,7 +80,8 @@ function roomOdd() {
   return {
     title: 'El intruso',
     brief: 'Cinco de estos rostros expresan la misma emoción; uno expresa otra distinta. Señala al intruso.',
-    body: h('div', { class: 'escape__body' }, h('div', { class: 'face-grid grid gap-3 grid-cols-3', style: 'max-width:30rem;margin-inline:auto' }, ...cards)),
+    // width explícito: el contenedor centra por contenido y las caras son capas absolutas (ancho natural 0).
+    body: h('div', { class: 'escape__body' }, h('div', { class: 'face-grid grid gap-3 grid-cols-3', style: 'width:min(100%,30rem)' }, ...cards)),
     explanation: `El intruso expresaba ${emotionLabel(odd)}; los demás, ${emotionLabel(main)}.`,
     check: () => (selected === null ? null : selected === oddIndex),
     hint: () => `Cinco de los seis rostros expresan ${emotionLabel(main)}.`,

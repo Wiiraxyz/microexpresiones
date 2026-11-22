@@ -15,6 +15,7 @@ export function createShell(root, { id, rounds, maxScore, instructions, noun = '
   let settled = false; // la ronda actual ya se ha resuelto (evita re-puntuar al suspender)
   let finished = false;
   let roundHandler = () => {};
+  let summaryNote = null; // la actividad puede añadir una línea al resumen final (p. ej. nivel adaptativo)
   const disposers = new Set();
 
   const roundLabel = h('span');
@@ -91,10 +92,12 @@ export function createShell(root, { id, rounds, maxScore, instructions, noun = '
     setActions();
     const score = getScore(id);
     const pct = Math.round((score / maxScore) * 100);
+    const extra = summaryNote?.();
     summary.replaceChildren(
       h('p', { class: 'summary__title' }, 'Actividad completada'),
       h('p', { class: 'summary__figure' }, `${score} / ${maxScore}`),
       h('p', { class: 'summary__note' }, `${pct}% de aciertos. Puedes repetir la actividad para entrenar de nuevo.`),
+      extra && h('p', { class: 'summary__note summary__extra' }, extra),
       button('Repetir actividad', { variant: 'primary', onClick: api.start }),
     );
     summary.hidden = false;
@@ -108,6 +111,8 @@ export function createShell(root, { id, rounds, maxScore, instructions, noun = '
     say,
     setActions,
     onRound: (fn) => (roundHandler = fn),
+    /** Línea opcional del resumen final: `fn()` devuelve un texto (o null). */
+    setSummaryNote: (fn) => (summaryNote = fn),
     /** Marca la ronda como resuelta; a partir de aquí suspender no la reabre. */
     settle: () => (settled = true),
     award: (points = 1) => addScore(id, points),

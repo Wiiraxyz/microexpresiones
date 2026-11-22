@@ -4,11 +4,13 @@ Mientras `useRealAssets` sea `false` (ver `js/config.js`), la app dibuja rostros
 
 Para pasar a estímulos fotorrealistas (fotos reales o generadas con IA): copia aquí los archivos con **exactamente** estos nombres y cambia `useRealAssets` a `true`.
 
+**Puedes ir sustituyendo poco a poco:** si una foto concreta no existe, esa imagen se reemplaza automáticamente por el rostro SVG equivalente (no queda ninguna imagen rota).
+
 ## Imágenes de rostros (Actividades 1, 3, 4, 5, 6, 8, 12)
 
 Un mismo número `NN` (`01`–`12`) identifica a la misma persona en todos los archivos, de modo que `neutro_03.jpg` e `ira_03.jpg` son el mismo actor. Formato recomendado: JPG, proporción 5:6 (p. ej. 500×600 px), fondo uniforme, mismo encuadre e iluminación en todas las expresiones de una persona.
 
-**Cambios sutiles (Actividad 3):** con fotos, el cambio se logra mezclando la foto de la emoción sobre la neutra con una opacidad igual a la intensidad de cada ronda (0,55 → 0,35), con fundido suave. Por eso la foto neutra y la de la emoción deben estar perfectamente alineadas.
+**Cambios sutiles (Actividad 3):** con fotos, el cambio se logra mezclando la foto de la emoción sobre la neutra con una opacidad igual a la intensidad del nivel adaptativo (de 0,7 a 0,2), con fundido suave. Por eso la foto neutra y la de la emoción deben estar perfectamente alineadas.
 
 | Estímulo | Archivos |
 |---|---|

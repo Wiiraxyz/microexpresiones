@@ -23,23 +23,13 @@ export const CONFIG = Object.freeze({
       graceMs: 350, // margen razonable de tiempo de reacción tras desaparecer el gesto
     }),
 
-    /**
-     * Actividad 3: cambios SUTILES y prolongados, con transición suave (fundido).
-     * Tiempo total visible ≈ fadeMs + holdMs + fadeMs. `intensities` = intensidad de la
-     * expresión en cada ronda (0 = neutro, 1 = completa); baja ronda a ronda.
-     */
+    /** Actividades 3 y 4: fundido de entrada/salida y esperas (la intensidad y el tiempo visible son adaptativos). */
     subtle: Object.freeze({
-      holdMs: 650,
       fadeMs: 350,
-      intensities: Object.freeze([0.55, 0.5, 0.45, 0.4, 0.35]),
       delayMs: Object.freeze({ min: 1500, max: 3500 }),
     }),
-
-    /** Actividad 4: dos cambios más largos y visibles que antes (antes 200 ms). */
     infiltrated: Object.freeze({
-      holdMs: 550,
       fadeMs: 120,
-      intensity: 0.85,
       delayMs: Object.freeze({ min: 1200, max: 3200 }),
       gapMs: Object.freeze({ min: 1900, max: 3000 }), // separación entre el 1.º y el 2.º cambio
     }),
@@ -58,6 +48,31 @@ export const CONFIG = Object.freeze({
       sequenceGapMs: 350, // pausa neutra entre rostros
       flashHoldMs: 800, // microexpresión mezclada de la sala final
       flashFadeMs: 80,
+    }),
+  }),
+
+  /**
+   * Dificultad adaptativa (escalera 2 abajo / 1 arriba; ver js/adaptive.js). Cada actividad tiene
+   * `levels` niveles entre un extremo fácil y otro difícil: intensidad de la expresión
+   * (0 = neutro, 1 = completa) y milisegundos que permanece visible (sin contar el fundido).
+   * `startLevel` es el nivel inicial (0 = el más fácil).
+   */
+  adaptive: Object.freeze({
+    // Act. 3: cambios sutiles y prolongados.
+    a3: Object.freeze({
+      rounds: 8,
+      levels: 8,
+      startLevel: 2,
+      easy: Object.freeze({ intensity: 0.7, holdMs: 900 }),
+      hard: Object.freeze({ intensity: 0.2, holdMs: 450 }),
+    }),
+    // Act. 4: dos cambios más intensos y largos que en la A3, que también se afinan.
+    a4: Object.freeze({
+      rounds: 5,
+      levels: 8,
+      startLevel: 2,
+      easy: Object.freeze({ intensity: 0.95, holdMs: 800 }),
+      hard: Object.freeze({ intensity: 0.4, holdMs: 250 }),
     }),
   }),
 

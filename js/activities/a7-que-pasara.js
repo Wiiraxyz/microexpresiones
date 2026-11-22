@@ -10,7 +10,7 @@ import { createShell } from '../shell.js';
 import { createVideoSim } from '../components.js';
 import { CONFIG } from '../config.js';
 import { FUTURE_SCENES, emotionLabel } from '../data.js';
-import { ACTORS } from '../faces.js';
+import { ACTORS, usePhotos } from '../faces.js';
 import { button, h, sample, shuffle } from '../ui.js';
 
 export const id = 'a7';
@@ -39,7 +39,8 @@ export function mount(root) {
 
   function renderReady(scene) {
     const sim = createVideoSim({ asset: scene.video });
-    sim.showFace('neutro', scene.actor);
+    const photo = usePhotos(['neutro', scene.emotion]); // serie coherente: toda foto o todo SVG
+    sim.showFace('neutro', scene.actor, photo);
     sim.setProgress(0, DURATION);
     const choices = h('div', { class: 'choice-list', hidden: true });
     shell.stage.replaceChildren(
@@ -55,7 +56,7 @@ export function mount(root) {
       shell.say('');
       sim.setStatus('Reproduciendo');
       const run = sim.run(DURATION, {
-        onFrame: (t) => sim.showFace(t / DURATION >= EXPRESSION_AT ? scene.emotion : 'neutro', scene.actor),
+        onFrame: (t) => sim.showFace(t / DURATION >= EXPRESSION_AT ? scene.emotion : 'neutro', scene.actor, photo),
         onEnd: pause,
       });
       shell.track(run.stop);

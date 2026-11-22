@@ -11,16 +11,16 @@
 
 /* ---------- 1. Tokens ---------- */
 :root {
-  --bg: #e0e5ec;
-  --sh-dark: #a3b1c6;
+  --bg: #e6e6e6;
+  --sh-dark: #b0b0b0;
   --sh-light: #ffffff;
 
-  --ink: #2b3445;
-  --ink-soft: #4d596d;
-  --accent: #1f5f8b;
-  --ok: #1d7448;
-  --err: #a5343a;
-  --warn: #8a5a00;
+  --ink: #111111;
+  --ink-soft: #4a4a4a;
+  --accent: #111111;
+  --ok: #111111;
+  --err: #3a3a3a;
+  --warn: #555555;
 
   --raised: 9px 9px 18px var(--sh-dark), -9px -9px 18px var(--sh-light);
   --raised-sm: 5px 5px 10px var(--sh-dark), -5px -5px 10px var(--sh-light);
@@ -143,7 +143,7 @@ body {
 /* Resultado: borde + icono (no solo color). Se mantiene legible aunque el botón esté deshabilitado. */
 .neu-btn.is-correct, .neu-btn.is-wrong { opacity: 1; box-shadow: var(--inset-sm); }
 .neu-btn.is-correct { outline: 3px solid var(--ok); outline-offset: -3px; }
-.neu-btn.is-wrong   { outline: 3px solid var(--err); outline-offset: -3px; }
+.neu-btn.is-wrong   { outline: 3px dashed var(--err); outline-offset: -3px; }
 .neu-btn.is-correct::after, .neu-btn.is-wrong::after {
   position: absolute; top: 6px; right: 6px; display: grid; place-items: center;
   width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: .8rem; font-weight: 800; line-height: 1;
@@ -159,7 +159,7 @@ body {
 }
 select.neu-field {
   appearance: none; padding-right: 2.5rem; cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%234d596d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%234a4a4a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 1rem center;
 }
 .neu-field--area { min-height: 8rem; resize: vertical; line-height: 1.5; }
@@ -210,12 +210,12 @@ select.neu-field {
 .video-sim { margin: 0; }
 .video-sim__screen {
   position: relative; display: grid; place-items: center; overflow: hidden;
-  aspect-ratio: 16 / 9; border-radius: 20px; background: #2a3342; box-shadow: var(--inset);
+  aspect-ratio: 16 / 9; border-radius: 20px; background: #1a1a1a; box-shadow: var(--inset);
 }
-.video-sim__face { height: 94%; aspect-ratio: 5 / 6; }
+.video-sim__face { height: 94%; aspect-ratio: var(--face-ratio, 5 / 6); }
 .video-sim__badge, .video-sim__status {
   position: absolute; top: .75rem; padding: .2rem .65rem; border-radius: 999px;
-  background: rgba(255, 255, 255, .14); color: #f1f4f8; font-size: .75rem; font-weight: 600; letter-spacing: .03em;
+  background: rgba(255, 255, 255, .14); color: #f2f2f2; font-size: .75rem; font-weight: 600; letter-spacing: .03em;
 }
 .video-sim__badge  { left: .75rem; }
 .video-sim__status { right: .75rem; }
@@ -229,7 +229,7 @@ select.neu-field {
 /* ---------- 11. Rejilla de rostros (Act. 3 y 4) ---------- */
 /* Fallback si el CDN de Tailwind no carga; con Tailwind, sus grid-cols-* tienen prioridad. */
 .face-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding: .5rem; }
-.face-card { position: relative; padding: 8px; aspect-ratio: 5 / 6; border-radius: 22px; overflow: hidden; }
+.face-card { position: relative; padding: 8px; aspect-ratio: var(--face-ratio, 5 / 6); border-radius: 22px; overflow: hidden; }
 .face-layer { position: absolute; inset: 8px; display: block; }
 /* La capa neutra siempre está debajo; la del cambio aparece y se desvanece con un fundido
    (--fade-ms lo fija cada actividad) hasta --alt-max (<1 solo con fotos reales: mezcla parcial). */
@@ -238,7 +238,7 @@ select.neu-field {
 .face-card.is-revealed .layer-alt { opacity: 1; }
 .face-caption {
   position: absolute; left: 0; right: 0; bottom: 0; padding: .3rem; text-align: center;
-  background: rgba(224, 229, 236, .92); font-size: .78rem; font-weight: 700; color: var(--ink);
+  background: rgba(230, 230, 230, .92); font-size: .78rem; font-weight: 700; color: var(--ink);
 }
 .face-caption:empty { display: none; }
 .face-grid.is-locked .face-card { cursor: default; }
@@ -270,8 +270,8 @@ select.neu-field {
 /* Mientras se arrastra una pieza se resalta la región a la que pertenece. */
 .a1-layout[data-drag-region="brows"] .drop-zone--brows,
 .a1-layout[data-drag-region="eyes"] .drop-zone--eyes,
-.a1-layout[data-drag-region="mouth"] .drop-zone--mouth { border: 2px solid var(--accent); background: rgba(31, 95, 139, .22); }
-.drop-zone.is-wrong { border: 2px solid var(--err); background: rgba(165, 52, 58, .18); }
+.a1-layout[data-drag-region="mouth"] .drop-zone--mouth { border: 2px solid var(--accent); background: rgba(0, 0, 0, .14); }
+.drop-zone.is-wrong { border: 2px dashed var(--err); background: rgba(0, 0, 0, .1); }
 
 .prompt { margin-bottom: 1.25rem; }
 .prompt__kicker { margin: 0; font-size: .85rem; color: var(--ink-soft); }
@@ -291,7 +291,7 @@ select.neu-field {
 .is-dragging-active, .is-dragging-active * { cursor: grabbing !important; }
 .drag-ghost {
   position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; margin: 0;
-  opacity: .92; box-shadow: 12px 12px 24px rgba(43, 52, 69, .35), -4px -4px 12px var(--sh-light);
+  opacity: .92; box-shadow: 12px 12px 24px rgba(0, 0, 0, .3), -4px -4px 12px var(--sh-light);
 }
 
 /* ---------- 13. Actividad 5 · Sonrisas ---------- */
@@ -299,12 +299,12 @@ select.neu-field {
 .smile-card { flex-direction: column; gap: .75rem; padding: 1rem; border-radius: 24px; box-shadow: var(--raised); }
 .smile-card[aria-checked="true"] { box-shadow: var(--inset); color: var(--accent); }
 .smile-card:disabled:not(.is-correct):not(.is-wrong) { opacity: .6; }
-.smile-card__img { display: block; width: 100%; aspect-ratio: 5 / 6; }
+.smile-card__img { display: block; width: 100%; aspect-ratio: var(--face-ratio, 5 / 6); }
 .smile-card__label { font-weight: 700; }
 
 /* ---------- 14. Actividad 6 · Flashcard ---------- */
 .flashcard-wrap { display: grid; gap: 1.1rem; max-width: 26rem; margin: 0 auto; }
-.flashcard { display: grid; place-items: center; width: min(100%, 16rem); aspect-ratio: 5 / 6; margin: 0 auto; padding: 12px; border-radius: 26px; box-sizing: border-box; }
+.flashcard { display: grid; place-items: center; width: min(100%, 16rem); aspect-ratio: var(--face-ratio, 5 / 6); margin: 0 auto; padding: 12px; border-radius: 26px; box-sizing: border-box; }
 .flashcard > .face-svg, .flashcard > .face-img { border-radius: 14px; }
 .flashcard__mask { font-size: 4.5rem; font-weight: 800; color: var(--ink-soft); opacity: .45; }
 /* La barra solo aparece (sin mover el layout) cuando empieza la cuenta atrás. */
@@ -313,7 +313,7 @@ select.neu-field {
 
 /* ---------- 15. Actividad 8 · Doblaje ---------- */
 .dubbing-context { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; margin: 0; padding: 1.1rem; }
-.dubbing-context__face { flex: none; width: 8.5rem; aspect-ratio: 5 / 6; }
+.dubbing-context__face { flex: none; width: 8.5rem; aspect-ratio: var(--face-ratio, 5 / 6); }
 .dubbing-context figcaption { flex: 1 1 14rem; color: var(--ink-soft); }
 .references { display: grid; gap: .85rem; margin-top: 1.5rem; }
 .references__title { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
@@ -341,7 +341,7 @@ select.neu-field {
 .lock.is-open { color: var(--ok); }
 
 .escape__face, .escape__flash { width: min(100%, 14rem); margin: 0; }
-.escape__face { display: grid; aspect-ratio: 5 / 6; padding: 8px; box-sizing: border-box; border-radius: 22px; box-shadow: var(--raised); overflow: hidden; }
+.escape__face { display: grid; aspect-ratio: var(--face-ratio, 5 / 6); padding: 8px; box-sizing: border-box; border-radius: 22px; box-shadow: var(--raised); overflow: hidden; }
 .escape__face > .face-svg { border-radius: 14px; }
 
 .seq-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 0; padding: .3rem; list-style: none; }
@@ -362,7 +362,7 @@ select.neu-field {
   width: min(92vw, 28.5rem); padding: 1.75rem; border: 0; border-radius: 28px;
   background: var(--bg); color: var(--ink); box-shadow: var(--raised);
 }
-.neu-dialog::backdrop { background: rgba(43, 52, 69, .5); backdrop-filter: blur(3px); }
+.neu-dialog::backdrop { background: rgba(0, 0, 0, .5); backdrop-filter: blur(3px); }
 .dialog__title { margin: 0 0 .4rem; font-size: 1.25rem; font-weight: 700; }
 .dialog__text  { margin: 0 0 1rem; color: var(--ink-soft); }
 .dialog__fields { display: grid; gap: 1rem; }

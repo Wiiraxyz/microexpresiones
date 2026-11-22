@@ -16,7 +16,7 @@ import { createDialog, createFaceGrid } from '../components.js';
 import { buildLevels, createStaircase, describeLevel } from '../adaptive.js';
 import { CONFIG } from '../config.js';
 import { EMOTIONS, EMOTION_KEYS, emotionLabel } from '../data.js';
-import { ACTORS } from '../faces.js';
+import { ACTORS, usePhotos } from '../faces.js';
 import { button, h, randInt, sample, shuffle } from '../ui.js';
 
 export const id = 'a4';
@@ -54,9 +54,11 @@ export function mount(root) {
 
   function renderReady(level) {
     const grid = createFaceGrid(shuffle(ACTORS), {
-      columnsClass: 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6',
+      // 10 identidades (fotos) → 5 columnas; 12 (SVG) → 6
+      columnsClass: `grid-cols-3 sm:grid-cols-4 ${ACTORS.length % 5 === 0 ? 'lg:grid-cols-5' : 'lg:grid-cols-6'}`,
       fadeMs: FADE_MS,
       intensity: level.intensity,
+      photo: usePhotos(['neutro', ...EMOTION_KEYS]), // sin foto neutra, toda la rejilla va en SVG
     });
     grid.setLocked(true);
     const faces = sample([...ACTORS.keys()], INFILTRATED);

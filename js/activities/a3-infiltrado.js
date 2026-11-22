@@ -18,7 +18,7 @@ import { createFaceGrid } from '../components.js';
 import { buildLevels, createStaircase, describeLevel } from '../adaptive.js';
 import { CONFIG } from '../config.js';
 import { EMOTION_KEYS, emotionLabel } from '../data.js';
-import { ACTORS } from '../faces.js';
+import { ACTORS, usePhotos } from '../faces.js';
 import { h, randInt, sample, shuffle } from '../ui.js';
 
 export const id = 'a3';
@@ -64,6 +64,7 @@ export function mount(root) {
       columnsClass: 'grid-cols-2 sm:grid-cols-3',
       fadeMs: FADE_MS,
       intensity: level.intensity,
+      photo: usePhotos(['neutro', ...EMOTION_KEYS]), // sin foto neutra, toda la rejilla va en SVG
     });
     grid.setChange(target, kind);
     grid.setLocked(true);

@@ -5,7 +5,6 @@
  *  - createCountdownBar: barra de progreso regresiva (Actividad 6)
  *  - createDialog: modal neumorfista sobre <dialog> nativo (Actividad 4)
  */
-import { CONFIG } from './config.js';
 import { EMOTIONS, EMOTION_KEYS } from './data.js';
 import { stimulus } from './faces.js';
 import { button, formatTime, h } from './ui.js';
@@ -30,11 +29,12 @@ export function createVideoSim({ asset, badge = '' } = {}) {
   let shownKey = null;
   const sim = {
     el,
-    showFace(kind, actor) {
-      const key = `${kind}:${actor}`;
+    /** `photo`: true/false fuerza foto/SVG (series coherentes); undefined = foto si existe. */
+    showFace(kind, actor, photo) {
+      const key = `${kind}:${actor}:${photo}`;
       if (key === shownKey) return;
       shownKey = key;
-      face.innerHTML = stimulus(kind, actor);
+      face.innerHTML = stimulus(kind, actor, { photo });
     },
     setStatus: (text) => (status.textContent = text),
     setProgress(ratio, totalMs) {
@@ -77,9 +77,11 @@ export function createVideoSim({ asset, badge = '' } = {}) {
  * @param {number} opts.fadeMs     duración del fundido de entrada/salida del cambio
  * @param {number} opts.intensity  0..1. Con SVG se dibuja la expresión parcial; con fotos se
  *                                 mezcla la foto de la emoción sobre la neutra con esa opacidad.
+ * @param {boolean} opts.photo     true = toda la rejilla (neutra y cambio) con fotos; false = todo SVG.
+ *                                 Mezclar fotos y SVG en una misma rejilla delataría el cambio.
  * Los rostros usan etiquetas genéricas para no desvelar la emoción a lectores de pantalla.
  */
-export function createFaceGrid(actors, { columnsClass = 'grid-cols-3', fadeMs = 0, intensity = 1 } = {}) {
+export function createFaceGrid(actors, { columnsClass = 'grid-cols-3', fadeMs = 0, intensity = 1, photo = false } = {}) {
   let locked = true;
   let selectHandler = () => {};
 
@@ -92,12 +94,12 @@ export function createFaceGrid(actors, { columnsClass = 'grid-cols-3', fadeMs = 
         'aria-label': `Rostro ${index + 1}`,
         onClick: () => !locked && selectHandler(index),
       },
-      h('span', { class: 'face-layer layer-base', html: stimulus('neutro', actor) }),
-      h('span', { class: 'face-layer layer-alt', html: stimulus('neutro', actor) }),
+      h('span', { class: 'face-layer layer-base', html: stimulus('neutro', actor, { photo }) }),
+      h('span', { class: 'face-layer layer-alt', html: stimulus('neutro', actor, { photo }) }),
       h('span', { class: 'face-caption' }),
     ),
   );
-  const altMax = CONFIG.useRealAssets ? intensity : 1;
+  const altMax = photo ? intensity : 1; // con SVG la intensidad ya está dibujada; con fotos se mezcla por opacidad
   const el = h(
     'div',
     {
@@ -116,7 +118,7 @@ export function createFaceGrid(actors, { columnsClass = 'grid-cols-3', fadeMs = 
     },
     /** Prepara la capa "cambio" de una tarjeta con la emoción indicada (a la intensidad de la rejilla). */
     setChange(index, kind) {
-      cards[index].querySelector('.layer-alt').innerHTML = stimulus(kind, actors[index], { intensity });
+      cards[index].querySelector('.layer-alt').innerHTML = stimulus(kind, actors[index], { intensity, photo });
     },
     flash: (index, on) => cards[index].classList.toggle('is-flashing', on),
     /** Muestra permanentemente la emoción de una tarjeta con su etiqueta. */

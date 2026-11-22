@@ -1,8 +1,22 @@
 # Assets (imágenes y vídeos reales)
 
-Mientras `useRealAssets` sea `false` (ver `js/config.js`), la app dibuja rostros SVG semirrealistas (ilustraciones sombreadas generadas por código, **no fotografías**) y **no necesita ningún archivo de esta carpeta**.
+## Estado actual de las fotos
 
-Para pasar a estímulos fotorrealistas (fotos reales o generadas con IA): copia aquí los archivos con **exactamente** estos nombres y cambia `useRealAssets` a `true`.
+Incluidas: **10 identidades × 5 emociones** (`alegria`, `tristeza`, `ira`, `asco`, `miedo`), 50 archivos `<emocion>_NN.jpg` (`NN` = 01–10), recortados a 4:3 de una hoja de contactos de baja resolución (**≈ 100 × 75 px**, por eso se ven algo blandas en las tarjetas grandes).
+
+**Faltan, y la app los necesita para usar fotos en todas las actividades:**
+
+| Falta | Dónde se nota hoy |
+|---|---|
+| `neutro_01.jpg` … `neutro_10.jpg` (cara neutra de **la misma persona**) | Act. 2, 3, 4, 7 y salas 3/6 del escape room siguen en SVG: necesitan neutra + emoción de la misma persona. |
+| `sorpresa_01.jpg` … `sorpresa_10.jpg` | Las rondas de sorpresa de la Act. 6 (sorpresa/miedo, alegría/sorpresa) se dibujan en SVG. |
+| Pares `<emocion>-genuina` / `<emocion>-falsa` | Act. 5 sigue en SVG. |
+
+**Para completarlo**, genera esas series con la misma herramienta y los mismos 10 personajes, con la **mayor resolución posible (≥ 500 px de alto, ideal 1000)**, mismo encuadre e iluminación, y reemplaza/añade los archivos con los nombres de la tabla de más abajo. Después, en `js/config.js`, amplía `photos.kinds` (`'neutro'`, `'sorpresa'`…): las actividades pasan solas a usar fotos. Si cambias la proporción de las fotos, ajusta `photos.ratio`.
+
+`?assets=svg` al final de la URL fuerza los rostros SVG (útil para comparar o depurar). Con `useRealAssets: false` en `js/config.js` la app dibuja todo en SVG (ilustraciones sombreadas generadas por código, **no fotografías**) y no necesita ningún archivo de esta carpeta.
+
+Los archivos deben llamarse **exactamente** como en las tablas de abajo.
 
 **Puedes ir sustituyendo poco a poco:** si una foto concreta no existe, esa imagen se reemplaza automáticamente por el rostro SVG equivalente (no queda ninguna imagen rota).
 

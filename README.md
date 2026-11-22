@@ -57,4 +57,4 @@ Todo está en `js/config.js`: niveles, rondas y extremos fácil/difícil de las 
 
 ## Rostros: placeholders y estímulos reales
 
-Los rostros por defecto son **ilustraciones digitales muy detalladas** generadas por código (cejas y pestañas pelo a pelo, iris con fibras, textura de piel, modelado de luz), **no fotografías**. Para estímulos fotorrealistas, ver [`assets/README.md`](assets/README.md) y `useRealAssets` en `js/config.js`.
+Hay **fotos** (10 identidades × 5 emociones: alegría, tristeza, ira, asco, miedo) que se usan donde la serie está completa; el resto cae a **ilustraciones SVG** muy detalladas generadas por código. Faltan las fotos de neutra y sorpresa (y los pares genuina/simulada): ver [`assets/README.md`](assets/README.md) y `photos` en `js/config.js`. `?assets=svg` fuerza el SVG.

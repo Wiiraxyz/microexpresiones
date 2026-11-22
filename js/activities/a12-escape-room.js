@@ -19,7 +19,7 @@ import { createShell } from '../shell.js';
 import { createEmotionChips } from '../components.js';
 import { CONFIG } from '../config.js';
 import { BLEND_STORIES, EMOTION_KEYS, UPPER_FACE_EMOTIONS, emotionLabel } from '../data.js';
-import { ACTORS, blendSvg, stimulus } from '../faces.js';
+import { ACTORS, blendSvg, emotionPool, stimulus, usePhotos } from '../faces.js';
 import { button, h, randInt, sample, shuffle } from '../ui.js';
 
 export const id = 'a12';
@@ -62,7 +62,7 @@ function roomBlend(_shell, actor) {
 }
 
 function roomOdd() {
-  const [main, odd] = sample(EMOTION_KEYS, 2);
+  const [main, odd] = sample(emotionPool(), 2); // con fotos, solo emociones que tienen foto
   const actors = sample(ACTORS, 6);
   const oddIndex = randInt(0, 5);
   let selected = null;
@@ -98,7 +98,8 @@ function roomOdd() {
 
 function roomSequence(shell, actor) {
   const sequence = sample(EMOTION_KEYS, 4);
-  const stage = face(stimulus('neutro', actor));
+  const photo = usePhotos(['neutro', ...sequence]); // la cara alterna neutra/emoción: toda foto o todo SVG
+  const stage = face(stimulus('neutro', actor, { photo }));
   const answer = [];
   let played = false;
   let playing = false;
@@ -131,8 +132,8 @@ function roomSequence(shell, actor) {
     startBtn.disabled = true;
     const step = T.sequenceShowMs + T.sequenceGapMs;
     sequence.forEach((kind, i) => {
-      shell.after(i * step, () => (stage.innerHTML = stimulus(kind, actor)));
-      shell.after(i * step + T.sequenceShowMs, () => (stage.innerHTML = stimulus('neutro', actor)));
+      shell.after(i * step, () => (stage.innerHTML = stimulus(kind, actor, { photo })));
+      shell.after(i * step + T.sequenceShowMs, () => (stage.innerHTML = stimulus('neutro', actor, { photo })));
     });
     shell.after(sequence.length * step, () => {
       playing = false;
@@ -172,7 +173,7 @@ function roomSequence(shell, actor) {
 function roomCipher() {
   const digits = sample([1, 2, 3, 4, 5, 6, 7, 8, 9], EMOTION_KEYS.length);
   const value = Object.fromEntries(EMOTION_KEYS.map((k, i) => [k, digits[i]]));
-  const targets = sample(EMOTION_KEYS, 3);
+  const targets = sample(emotionPool(), 3); // con fotos, solo emociones que tienen foto
   const actors = sample(ACTORS, 3);
   const answer = targets.map((k) => value[k]).join('');
 
@@ -241,7 +242,7 @@ function roomCamera(shell, actor) {
   const stage = h(
     'div',
     { class: 'face-card neu-raised escape__flash', style: `--fade-ms:${T.flashFadeMs}ms;--alt-max:1` },
-    h('span', { class: 'face-layer layer-base', html: stimulus('neutro', actor) }),
+    h('span', { class: 'face-layer layer-base', html: stimulus('neutro', actor, { photo: false }) }), // la mezcla solo existe en SVG
     h('span', { class: 'face-layer layer-alt', html: blendSvg({ upper, lower }, { actor, intensity: 0.9 }) }),
   );
   const startBtn = button('Mostrar microexpresión', {

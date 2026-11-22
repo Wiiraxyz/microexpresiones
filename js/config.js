@@ -3,15 +3,29 @@
  * Todo lo "ajustable" por el equipo clínico vive aquí (tiempos, puntos, assets),
  * de modo que no haya números mágicos repartidos por las actividades.
  */
+// `?assets=svg` en la URL fuerza los rostros SVG (útil para depurar y para las pruebas automáticas).
+const forceSvg = typeof location !== 'undefined' && new URLSearchParams(location.search).get('assets') === 'svg';
+
 export const CONFIG = Object.freeze({
   /**
-   * false → los estímulos se dibujan como rostros SVG semirrealistas (placeholders).
-   * true  → se cargan fotografías reales desde /assets con la convención de nombres
-   *         `<tipo>_<NN>.jpg` (p. ej. `ira_03.jpg`, `neutro_07.jpg`).
-   *         Ver assets/README.md para la lista completa.
+   * false → todos los estímulos se dibujan como rostros SVG semirrealistas.
+   * true  → se usan las fotos de /assets con la convención `<tipo>_<NN>.jpg` (p. ej. `ira_03.jpg`)
+   *         para los tipos listados en `photos.kinds`; el resto cae al SVG (ver faces.js).
+   *         Ver assets/README.md.
    */
-  useRealAssets: false,
+  useRealAssets: !forceSvg,
   assetsDir: 'assets',
+
+  /**
+   * Qué hay realmente en /assets. Al añadir `neutro` y `sorpresa` (y las demás series), basta con
+   * ampliar `kinds`: las actividades que mezclan neutro + emoción pasan a usar fotos solas.
+   * `ratio` = proporción de las fotos (ancho / alto); se aplica a todos los marcos de rostro.
+   */
+  photos: Object.freeze({
+    actors: 10,
+    kinds: Object.freeze(['alegria', 'tristeza', 'ira', 'asco', 'miedo']),
+    ratio: '4 / 3',
+  }),
 
   timing: Object.freeze({
     /** Actividad 2: reproducción ralentizada (0,25×). Un gesto de 175 ms reales dura 700 ms. */

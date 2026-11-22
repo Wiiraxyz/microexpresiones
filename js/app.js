@@ -3,6 +3,7 @@
  * La lógica de cada actividad vive en js/activities/*; aquí solo se orquesta.
  */
 import { subscribe } from './state.js';
+import { CONFIG } from './config.js';
 import * as a1 from './activities/a1-rompecabezas.js';
 import * as a2 from './activities/a2-encuentra-cambio.js';
 import * as a3 from './activities/a3-infiltrado.js';
@@ -12,6 +13,9 @@ import * as a6 from './activities/a6-similitudes.js';
 import * as a7 from './activities/a7-que-pasara.js';
 import * as a8 from './activities/a8-doblaje.js';
 import * as a12 from './activities/a12-escape-room.js';
+
+// Con fotos, todos los marcos de rostro adoptan la proporción de las fotos (4:3); sin ellas, la del SVG (5:6).
+if (CONFIG.useRealAssets) document.documentElement.style.setProperty('--face-ratio', CONFIG.photos.ratio);
 
 const WEEKS = { 1: [a1, a2], 2: [a3, a4], 3: [a5, a6], 4: [a7, a8, a12] };
 const DEFAULT_WEEK = 1;
@@ -96,7 +100,9 @@ window.addEventListener(
   'scroll',
   () => {
     const y = window.scrollY;
-    header.classList.toggle('is-hidden', phone.matches && y > lastY && y > 90);
+    const dy = y - lastY;
+    if (Math.abs(dy) < 4) return; // sin desplazamiento real (eventos duplicados, temblor): no cambiar la cabecera
+    header.classList.toggle('is-hidden', phone.matches && dy > 0 && y > 90);
     lastY = y;
   },
   { passive: true },

@@ -32,8 +32,8 @@ export function mount(root) {
 
   shell.onRound((i) => {
     if (i === 0) {
-      const actors = sample(ACTORS, SIMILAR_PAIRS.length);
-      rounds = shuffle(SIMILAR_PAIRS).map((r, n) => ({ ...r, actor: actors[n] })); // orden distinto en cada intento
+      const actors = sample(ACTORS, ACTORS.length);
+      rounds = shuffle(SIMILAR_PAIRS).map((r, n) => ({ ...r, actor: actors[n % actors.length] })); // con 10 identidades se reutilizan // orden distinto en cada intento
     }
     renderReady(rounds[i]);
   });

@@ -9,7 +9,7 @@ import { createShell } from '../shell.js';
 import { createVideoSim } from '../components.js';
 import { CONFIG } from '../config.js';
 import { EMOTION_KEYS, emotionLabel } from '../data.js';
-import { ACTORS } from '../faces.js';
+import { ACTORS, usePhotos } from '../faces.js';
 import { button, h, pad, randInt, sample } from '../ui.js';
 
 export const id = 'a2';
@@ -40,17 +40,18 @@ export function mount(root) {
 
   function renderReady(i, { kind, actor }) {
     const sim = createVideoSim({ asset: `slowed_${pad(i + 1)}.mp4`, badge: '0,25×' });
-    sim.showFace('neutro', actor);
+    const photo = usePhotos(['neutro', kind]); // serie coherente: toda foto o todo SVG
+    sim.showFace('neutro', actor, photo);
     sim.setProgress(0, T.durationMs);
 
     const detect = button('¡Detectado!', { variant: 'xl primary', disabled: true });
     detect.classList.add('detect-btn');
     shell.stage.replaceChildren(sim.el, detect);
     shell.say('Pulsa «Iniciar reproducción» cuando estés listo.');
-    shell.setActions([{ label: 'Iniciar reproducción', variant: 'primary', onClick: () => play(sim, detect, kind, actor) }]);
+    shell.setActions([{ label: 'Iniciar reproducción', variant: 'primary', onClick: () => play(sim, detect, kind, actor, photo) }]);
   }
 
-  function play(sim, detect, kind, actor) {
+  function play(sim, detect, kind, actor, photo) {
     const start = randInt(T.eventMinStartMs, T.eventMaxStartMs);
     const end = start + T.eventMs;
     let visible = false;
@@ -67,7 +68,7 @@ export function mount(root) {
         const show = t >= start && t < end;
         if (show === visible) return;
         visible = show;
-        sim.showFace(show ? kind : 'neutro', actor);
+        sim.showFace(show ? kind : 'neutro', actor, photo);
       },
       onEnd: () => conclude('miss'),
     });
@@ -82,7 +83,7 @@ export function mount(root) {
       detect.disabled = true;
       detect.onclick = null;
       sim.setStatus('Detenido');
-      sim.showFace(kind, actor);
+      sim.showFace(kind, actor, photo);
       shell.settle();
 
       const where = `El cambio (${emotionLabel(kind)}) apareció a los ${(start / 1000).toFixed(1)} s y duró ${T.eventMs} ms a 0,25× (≈${T.eventMs / 4} ms reales).`;

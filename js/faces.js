@@ -19,7 +19,20 @@ import { EMOTION_KEYS } from './data.js';
 import { pad } from './ui.js';
 
 export const REGIONS = ['brows', 'eyes', 'mouth'];
-export const ACTORS = Array.from({ length: 12 }, (_, i) => i + 1);
+// Con fotos, las identidades son las de las fotos (10); con SVG hay 12.
+export const ACTORS = Array.from({ length: CONFIG.useRealAssets ? CONFIG.photos.actors : 12 }, (_, i) => i + 1);
+
+/* ---------- Disponibilidad de fotos ---------- */
+/** ¿Hay fotos de este tipo (ira, 
+eutro…)? */
+export const hasPhoto = (kind) => CONFIG.useRealAssets && CONFIG.photos.kinds.includes(kind);
+/** ¿Hay fotos de TODOS estos tipos? Una serie relacionada (neutro + emoción) debe ser toda foto o todo SVG. */
+export const usePhotos = (kinds) => kinds.every(hasPhoto);
+/** Emociones entre las que elegir: las que tienen foto (si hay al menos 3) o todas. */
+export const emotionPool = () => {
+  const withPhoto = EMOTION_KEYS.filter(hasPhoto);
+  return withPhoto.length >= 3 ? withPhoto : EMOTION_KEYS;
+};
 
 /** Sistema de coordenadas del SVG (5:6). Las zonas de la Actividad 1 se derivan de aquí. */
 export const VIEWBOX = Object.freeze({ w: 200, h: 240 });
@@ -129,7 +142,7 @@ const LOOKS = [
   { skin: '#b27c55', hair: '#2c1f16', style: 'long', eye: '#3a281c', beard: 0, jaw: 0.95 },
   { skin: '#e3bf9d', hair: '#5a3d27', style: 'curly', eye: '#4f6f86', beard: 0.28, jaw: 1.02 },
 ];
-const SHIRTS = ['#3b4a5e', '#56606b', '#2f3b34', '#5b4650', '#3d4258', '#4a5a54'];
+const SHIRTS = ['#3a3a3a', '#555555', '#2b2b2b', '#4a4a4a', '#333333', '#5e5e5e'];
 
 function lookFor(actor) {
   const base = LOOKS[(actor - 1) % LOOKS.length];
@@ -226,8 +239,8 @@ function defs(id, L) {
     `<radialGradient id="${id}-edge" cx=".5" cy=".5" r=".62">${stop(0.55, '#000', 0)}${stop(1, L.deep, 0.62)}</radialGradient>` +
     `<radialGradient id="${id}-key" cx=".3" cy=".28" r=".75">${stop(0, '#fff6e8', 0.26)}${stop(1, '#fff6e8', 0)}</radialGradient>` +
     `<linearGradient id="${id}-light" x1="0" y1="0" x2="1" y2="0">${stop(0, '#fff', 0.1)}${stop(0.5, '#fff', 0)}${stop(1, '#000', 0.24)}</linearGradient>` +
-    `<radialGradient id="${id}-bg" cx=".42" cy=".34" r=".85">${stop(0, '#b4bdca')}${stop(1, '#5f6a7c')}</radialGradient>` +
-    `<radialGradient id="${id}-vig" cx=".5" cy=".45" r=".78">${stop(0.5, '#000', 0)}${stop(1, '#0b1018', 0.5)}</radialGradient>` +
+    `<radialGradient id="${id}-bg" cx=".42" cy=".34" r=".85">${stop(0, '#c9c9c9')}${stop(1, '#6b6b6b')}</radialGradient>` +
+    `<radialGradient id="${id}-vig" cx=".5" cy=".45" r=".78">${stop(0.5, '#000', 0)}${stop(1, '#0a0a0a', 0.5)}</radialGradient>` +
     `<radialGradient id="${id}-iris" cx=".5" cy=".5" r=".5">${stop(0, L.irisDark)}${stop(0.45, L.eye)}${stop(0.85, mix(L.eye, '#000', 0.25))}${stop(1, '#16110e')}</radialGradient>` +
     `<radialGradient id="${id}-sclera" cx=".5" cy=".5" r=".62">${stop(0.45, '#f7f4ef')}${stop(1, '#c9b9b2')}</radialGradient>` +
     `<linearGradient id="${id}-lid" x1="0" y1="0" x2="0" y2="1">${stop(0, '#1a0f0c', 0.6)}${stop(1, '#1a0f0c', 0)}</linearGradient>` +
@@ -600,7 +613,7 @@ export function faceSvg(spec = {}, { actor = 1, label = 'Rostro', intensity = 1 
   const p = Object.fromEntries(REGIONS.map((r) => [r, paramsFor(r, s[r], intensity)]));
   const warm = Math.max(0, -p.mouth.corner) * 0.02;
   return (
-    `<svg class="face-svg" viewBox="0 0 ${VIEWBOX.w} ${VIEWBOX.h}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">` +
+    `<svg class="face-svg" viewBox="0 0 ${VIEWBOX.w} ${VIEWBOX.h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">` +
     defs(id, L) +
     `<rect width="${VIEWBOX.w}" height="${VIEWBOX.h}" fill="url(#${id}-bg)"/>` +
     `<rect width="${VIEWBOX.w}" height="${VIEWBOX.h}" fill="url(#face-noise)" style="mix-blend-mode:overlay" opacity=".16"/>` +
@@ -671,18 +684,18 @@ export function featurePreview(region, variant, actor = 1) {
  * Único punto de entrada para imágenes de estímulo.
  * @param {string} kind  clave de FACE_SPECS (= prefijo del archivo real: `ira`, `neutro`, `alegria-genuina`…)
  * @param {number} actor 1-12; define la identidad en SVG y el sufijo del archivo real (`ira_03.jpg`)
- * @param {{label?:string, intensity?:number}} opts intensity solo afecta al SVG (con fotos se
- *   resuelve en la rejilla mediante opacidad; ver createFaceGrid).
+ * @param {{label?:string, intensity?:number, photo?:boolean}} opts intensity solo afecta al SVG (con fotos se
+ *   resuelve en la rejilla mediante opacidad; ver createFaceGrid). photo fuerza foto (true) o SVG (false);
+ *   por defecto, foto si existe para ese tipo. Úsalo para que una serie relacionada sea coherente.
  */
-export function stimulus(kind, actor = 1, { label = 'Rostro', intensity = 1 } = {}) {
+export function stimulus(kind, actor = 1, { label = 'Rostro', intensity = 1, photo = hasPhoto(kind) } = {}) {
   ensureShared();
-  if (CONFIG.useRealAssets) {
+  if (photo) {
     // data-*: si la foto no existe, el listener de ensureShared() la sustituye por el SVG equivalente.
     return `<img class="face-img" src="${CONFIG.assetsDir}/${kind}_${pad(actor)}.jpg" alt="${label}" draggable="false" data-kind="${kind}" data-actor="${actor}" data-intensity="${intensity}">`;
   }
   return faceSvg(FACE_SPECS[kind], { actor, label, intensity });
 }
-
 /** Rostro con regiones tomadas de emociones distintas (escape room). */
 export function blendSvg({ upper, lower }, { actor = 1, label = 'Rostro', intensity = 1 } = {}) {
   return faceSvg(

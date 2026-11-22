@@ -2,8 +2,10 @@
  * Actividad 6 · Diferenciar similitudes (Semana 3).
  * Flashcard: la imagen aparece 500 ms y desaparece; después se muestran dos botones
  * (p. ej. «Sorpresa» vs «Miedo») y una barra regresiva de 3 s actúa como temporizador.
+ * 12 tarjetas con las seis emociones y cinco confusiones típicas (ver SIMILAR_PAIRS, js/data.js).
  *
- * Assets reales (cuando existan): sorpresa_NN.jpg, miedo_NN.jpg, ira_NN.jpg, asco_NN.jpg
+ * Assets reales (cuando existan): <emocion>_NN.jpg de las seis emociones (alegria, tristeza,
+ *   ira, miedo, sorpresa, asco)
  */
 import { createShell } from '../shell.js';
 import { createCountdownBar } from '../components.js';
@@ -31,7 +33,7 @@ export function mount(root) {
   shell.onRound((i) => {
     if (i === 0) {
       const actors = sample(ACTORS, SIMILAR_PAIRS.length);
-      rounds = SIMILAR_PAIRS.map((r, n) => ({ ...r, actor: actors[n] }));
+      rounds = shuffle(SIMILAR_PAIRS).map((r, n) => ({ ...r, actor: actors[n] })); // orden distinto en cada intento
     }
     renderReady(rounds[i]);
   });

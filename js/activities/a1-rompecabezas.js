@@ -3,16 +3,27 @@
  * El usuario arrastra cejas, ojos y boca sobre una cara neutra para construir cada
  * una de las 6 emociones básicas. Se puntúa el acierto a la primera, sin pista.
  *
+ * Soltar una pieza en CUALQUIER punto de la cara la coloca en su propia región (cada pieza solo
+ * puede ir a una). Las zonas punteadas son una guía visual: antes se exigía acertar la zona exacta
+ * y, al no coincidir con las cejas dibujadas, las cejas se rechazaban y nada puntuaba.
+ *
  * Asset real (opcional): las piezas son SVG generados; no requieren archivos.
  */
 import { createShell } from '../shell.js';
 import { enableDragDrop } from '../dragdrop.js';
 import { EMOTIONS, EMOTION_KEYS, PIECES, REGION_LABELS } from '../data.js';
-import { FACE_SPECS, REGIONS, faceSvg, featurePreview } from '../faces.js';
+import { FACE_SPECS, REGIONS, REGION_BOX, VIEWBOX, faceSvg, featurePreview } from '../faces.js';
 import { h, shuffle } from '../ui.js';
 
 export const id = 'a1';
 const ACTOR = 4;
+
+/** Posición de una zona guía en % del lienzo, derivada del mismo viewBox que dibuja el rostro. */
+function zoneStyle(region) {
+  const { x, y, w, h: height } = REGION_BOX[region];
+  const pct = (v, total) => `${((v / total) * 100).toFixed(2)}%`;
+  return `left:${pct(x, VIEWBOX.w)};top:${pct(y, VIEWBOX.h)};width:${pct(w, VIEWBOX.w)};height:${pct(height, VIEWBOX.h)}`;
+}
 
 export function mount(root) {
   const shell = createShell(root, {
@@ -22,7 +33,8 @@ export function mount(root) {
     noun: 'Emoción',
     instructions:
       'Arrastra las piezas (cejas, ojos y boca) hasta la cara para formar la emoción indicada y pulsa <strong>Comprobar</strong>. ' +
-      'También puedes pulsar una pieza para colocarla. Cuenta como acierto la emoción resuelta <em>a la primera y sin pista</em>.',
+      'También puedes pulsar una pieza para colocarla. Elige una pieza en <em>cada</em> región: si una región no se mueve en esa emoción, escoge la pieza «neutra». ' +
+      'Cuenta como acierto la emoción resuelta <em>a la primera y sin pista</em>.',
   });
 
   let order = shuffle(EMOTION_KEYS);
@@ -31,6 +43,7 @@ export function mount(root) {
   let hintUsed;
   let faceHost;
   let zones;
+  let layout;
 
   shell.onRound((i) => {
     if (i === 0) order = shuffle(EMOTION_KEYS);
@@ -42,14 +55,20 @@ export function mount(root) {
     attempts = 0;
     hintUsed = false;
 
-    faceHost = h('div', { class: 'face-stage__render' });
+    faceHost = h('div', { class: 'face-stage__face' });
     zones = Object.fromEntries(
       REGIONS.map((region) => [
         region,
-        h('div', { class: `drop-zone drop-zone--${region}`, dataset: { region }, 'aria-label': `Zona de ${REGION_LABELS[region].toLowerCase()}` }),
+        h('div', {
+          class: `drop-zone drop-zone--${region}`,
+          style: zoneStyle(region),
+          'aria-label': `Zona de ${REGION_LABELS[region].toLowerCase()}`,
+        }),
       ]),
     );
-    const stage = h('div', { class: 'face-stage neu-inset' }, faceHost, ...Object.values(zones));
+    // El marco es el único destino de soltado; las zonas hijas son solo guía visual.
+    const frame = h('div', { class: 'face-stage__frame' }, faceHost, ...Object.values(zones));
+    const stage = h('div', { class: 'face-stage neu-inset' }, frame);
 
     const palette = h(
       'div',
@@ -66,7 +85,7 @@ export function mount(root) {
               h(
                 'button',
                 { type: 'button', class: 'piece neu-btn', dataset: { region, variant }, 'aria-label': `${REGION_LABELS[region]}: ${label}`, 'aria-pressed': 'false' },
-                h('span', { html: featurePreview(region, variant, ACTOR) }),
+                h('span', { class: 'piece__img', html: featurePreview(region, variant, ACTOR) }),
                 h('span', { class: 'piece__label' }, label),
               ),
             ),
@@ -83,22 +102,17 @@ export function mount(root) {
       h('p', { class: 'prompt__hint', id: 'a1-hint', hidden: true }),
     );
 
-    const layout = h('div', { class: 'a1-layout' }, stage, h('div', { class: 'a1-side' }, prompt, palette));
+    layout = h('div', { class: 'a1-layout' }, stage, h('div', { class: 'a1-side' }, prompt, palette));
     shell.stage.replaceChildren(layout);
 
     enableDragDrop(layout, {
       itemSelector: '.piece',
-      zoneSelector: '.drop-zone',
+      zoneSelector: '.face-stage__frame',
+      onDragStart: (piece) => (layout.dataset.dragRegion = piece.dataset.region),
+      onDragEnd: () => delete layout.dataset.dragRegion,
       onDrop: (piece, zone) => {
-        if (zone === false) return; // soltada fuera de la cara
-        const region = piece.dataset.region;
-        if (zone && zone.dataset.region !== region) {
-          zone.classList.add('is-rejected');
-          shell.say(`Esa pieza pertenece a «${REGION_LABELS[region].toLowerCase()}», no a esta zona.`, 'warn');
-          setTimeout(() => zone.classList.remove('is-rejected'), 400);
-          return;
-        }
-        place(region, piece.dataset.variant);
+        if (zone === false) return; // soltada fuera de la cara: no hace nada
+        place(piece.dataset.region, piece.dataset.variant); // zone === null → toque / teclado
       },
     });
 
@@ -122,7 +136,8 @@ export function mount(root) {
   }
 
   function place(region, variant) {
-    face[region] = face[region] === variant ? FACE_SPECS.neutro[region] : variant; // pulsar de nuevo la retira
+    // Pulsar de nuevo la pieza colocada la retira (vuelve a neutra).
+    face[region] = face[region] === variant ? FACE_SPECS.neutro[region] : variant;
     draw();
   }
 

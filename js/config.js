@@ -5,7 +5,7 @@
  */
 export const CONFIG = Object.freeze({
   /**
-   * false → los estímulos se dibujan como rostros esquemáticos SVG (placeholders).
+   * false → los estímulos se dibujan como rostros SVG semirrealistas (placeholders).
    * true  → se cargan fotografías reales desde /assets con la convención de nombres
    *         `<tipo>_<NN>.jpg` (p. ej. `ira_03.jpg`, `neutro_07.jpg`).
    *         Ver assets/README.md para la lista completa.
@@ -22,17 +22,43 @@ export const CONFIG = Object.freeze({
       eventMs: 700,
       graceMs: 350, // margen razonable de tiempo de reacción tras desaparecer el gesto
     }),
-    /** Actividades 3 y 4: duración del cambio facial ("infiltrado"). */
-    infiltratedFlashMs: 200,
-    infiltratedDelayMs: Object.freeze({ min: 1200, max: 3200 }),
-    /** Actividad 4: separación entre el primer y el segundo cambio. */
-    secondFlashGapMs: Object.freeze({ min: 1500, max: 2800 }),
+
+    /**
+     * Actividad 3: cambios SUTILES y prolongados, con transición suave (fundido).
+     * Tiempo total visible ≈ fadeMs + holdMs + fadeMs. `intensities` = intensidad de la
+     * expresión en cada ronda (0 = neutro, 1 = completa); baja ronda a ronda.
+     */
+    subtle: Object.freeze({
+      holdMs: 650,
+      fadeMs: 350,
+      intensities: Object.freeze([0.55, 0.5, 0.45, 0.4, 0.35]),
+      delayMs: Object.freeze({ min: 1500, max: 3500 }),
+    }),
+
+    /** Actividad 4: dos cambios más largos y visibles que antes (antes 200 ms). */
+    infiltrated: Object.freeze({
+      holdMs: 550,
+      fadeMs: 120,
+      intensity: 0.85,
+      delayMs: Object.freeze({ min: 1200, max: 3200 }),
+      gapMs: Object.freeze({ min: 1900, max: 3000 }), // separación entre el 1.º y el 2.º cambio
+    }),
+
     /** Actividad 6: exposición del estímulo y tiempo de respuesta. */
     flashcardExposureMs: 500,
     flashcardAnswerMs: 3000,
+
     /** Actividad 7: duración de la escena antes de la pausa y momento de la expresión (0-1). */
     sceneDurationMs: 4000,
     sceneExpressionAt: 0.55,
+
+    /** Actividad 12 (escape room). */
+    escape: Object.freeze({
+      sequenceShowMs: 1100, // cada rostro de la secuencia
+      sequenceGapMs: 350, // pausa neutra entre rostros
+      flashHoldMs: 800, // microexpresión mezclada de la sala final
+      flashFadeMs: 80,
+    }),
   }),
 
   points: Object.freeze({

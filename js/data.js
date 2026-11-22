@@ -35,20 +35,25 @@ export const emotionLabel = (key) => EMOTIONS[key].label;
 
 /** Actividad 1: piezas disponibles por región (la variante "neutral" es la cara de partida). */
 export const REGION_LABELS = { brows: 'Cejas', eyes: 'Ojos', mouth: 'Boca' };
+// Cada región incluye su variante «neutra»: en alegría, por ejemplo, las cejas no se mueven, y
+// el usuario debe poder elegirlo expresamente en lugar de limitarse a «no tocar» la región.
 export const PIECES = {
   brows: [
+    ['neutral', 'Relajadas (neutras)'],
     ['raised', 'Elevadas y curvas'],
     ['lowered', 'Descendidas y juntas'],
     ['sadInner', 'Extremos internos elevados'],
     ['fearRaised', 'Elevadas y juntas'],
   ],
   eyes: [
+    ['neutral', 'Relajados (neutros)'],
     ['wide', 'Muy abiertos'],
     ['narrow', 'Tensos y entornados'],
     ['droop', 'Párpados caídos'],
     ['squint', 'Mejillas elevadas'],
   ],
   mouth: [
+    ['neutral', 'Relajada (neutra)'],
     ['smile', 'Comisuras elevadas'],
     ['frown', 'Comisuras descendidas'],
     ['pressed', 'Labios apretados'],
@@ -58,14 +63,67 @@ export const PIECES = {
   ],
 };
 
-/** Actividad 6: pares de emociones fácilmente confundibles. `truth` es la emoción mostrada. */
-export const SIMILAR_PAIRS = [
-  { truth: 'miedo', pair: ['sorpresa', 'miedo'] },
-  { truth: 'sorpresa', pair: ['sorpresa', 'miedo'] },
-  { truth: 'sorpresa', pair: ['sorpresa', 'miedo'] },
-  { truth: 'miedo', pair: ['sorpresa', 'miedo'] },
-  { truth: 'asco', pair: ['ira', 'asco'] },
-  { truth: 'ira', pair: ['ira', 'asco'] },
+/**
+ * Actividad 6: pares de emociones fácilmente confundibles. `truth` es la emoción mostrada.
+ * Se cubren las seis emociones y las confusiones más habituales: sorpresa/miedo, ira/asco,
+ * tristeza/miedo, alegría/sorpresa y tristeza/asco.
+ */
+const PAIR_PLAN = [
+  [['sorpresa', 'miedo'], 3],
+  [['ira', 'asco'], 3],
+  [['tristeza', 'miedo'], 2],
+  [['alegria', 'sorpresa'], 2],
+  [['tristeza', 'asco'], 2],
+];
+export const SIMILAR_PAIRS = PAIR_PLAN.flatMap(([pair, times]) =>
+  Array.from({ length: times }, (_, n) => ({ truth: pair[n % 2], pair })),
+);
+
+/**
+ * Actividad 5: una expresión genuina frente a otra simulada, para cada emoción.
+ * La simulada solo mueve la boca; en la genuina participa también la parte superior del rostro
+ * (la más difícil de controlar de forma voluntaria). `why` explica la clave de cada emoción.
+ */
+export const AUTHENTICITY_ROUNDS = [
+  {
+    emotion: 'alegria',
+    why: 'En la sonrisa de Duchenne participa el orbicular de los ojos (AU6) junto al cigomático mayor (AU12): mejillas elevadas y «patas de gallo». La sonrisa social solo mueve la boca.',
+  },
+  {
+    emotion: 'tristeza',
+    why: 'En la tristeza genuina se elevan los extremos internos de las cejas (AU1+4) y cae el párpado superior; es un movimiento muy difícil de producir a voluntad. La simulada suele limitarse a bajar las comisuras (AU15).',
+  },
+  {
+    emotion: 'miedo',
+    why: 'En el miedo genuino las cejas se elevan y se aproximan (AU1+2+4) y el párpado superior se eleva (AU5), además de estirarse los labios (AU20). La simulada solo estira la boca.',
+  },
+  {
+    emotion: 'ira',
+    why: 'En la ira genuina las cejas descienden y se juntan (AU4) y los párpados se tensan (AU5/7) junto con los labios apretados (AU23). La simulada solo aprieta los labios.',
+  },
+  {
+    emotion: 'sorpresa',
+    why: 'En la sorpresa genuina se elevan las cejas (AU1+2) y se abren los ojos (AU5) a la vez que cae la mandíbula (AU26). La simulada solo abre la boca.',
+  },
+  {
+    emotion: 'asco',
+    why: 'En el asco genuino se arruga la nariz (AU9), descienden las cejas y se entornan los ojos, además de elevarse el labio superior (AU10). La simulada solo eleva el labio.',
+  },
+];
+
+/**
+ * Actividad 12 (escape room). Emociones cuya mitad superior del rostro (cejas + ojos) es
+ * inequívoca; ira y asco comparten cejas y ojos, así que solo se usan como mitad inferior.
+ */
+export const UPPER_FACE_EMOTIONS = ['alegria', 'tristeza', 'miedo', 'sorpresa'];
+
+/** Sala «La historia»: dos emociones que conviven en una misma situación. */
+export const BLEND_STORIES = [
+  { text: 'Al llegar a casa, sus amigos le esperan con una fiesta que no esperaba.', emotions: ['alegria', 'sorpresa'] },
+  { text: 'Se cruza con quien le humilló años atrás y recuerda lo que perdió entonces.', emotions: ['ira', 'tristeza'] },
+  { text: 'Oye un ruido en la cocina y la encuentra con comida en mal estado por el suelo.', emotions: ['miedo', 'asco'] },
+  { text: 'Despiden injustamente a un compañero, y piensa que a él podría pasarle lo mismo.', emotions: ['ira', 'miedo'] },
+  { text: 'Le comunican que ha aprobado, pero su mejor amigo ha suspendido.', emotions: ['alegria', 'tristeza'] },
 ];
 
 /**

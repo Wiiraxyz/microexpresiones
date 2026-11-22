@@ -7,7 +7,7 @@
  */
 const MOVE_THRESHOLD_PX = 6;
 
-export function enableDragDrop(root, { itemSelector, zoneSelector, onDrop }) {
+export function enableDragDrop(root, { itemSelector, zoneSelector, onDrop, onDragStart, onDragEnd }) {
   let drag = null;
 
   const zoneAt = (x, y) => document.elementFromPoint(x, y)?.closest(zoneSelector) ?? null;
@@ -26,6 +26,7 @@ export function enableDragDrop(root, { itemSelector, zoneSelector, onDrop }) {
   };
 
   const finish = () => {
+    if (drag?.ghost) onDragEnd?.(drag.item);
     drag?.ghost?.remove();
     drag?.item.classList.remove('is-dragging');
     root.classList.remove('is-dragging-active');
@@ -49,6 +50,7 @@ export function enableDragDrop(root, { itemSelector, zoneSelector, onDrop }) {
       drag.ghost = makeGhost(drag.item);
       drag.item.classList.add('is-dragging');
       root.classList.add('is-dragging-active');
+      onDragStart?.(drag.item);
     }
     const { width, height } = drag.ghost.getBoundingClientRect();
     drag.ghost.style.transform = `translate(${e.clientX - width / 2}px, ${e.clientY - height / 2}px)`;

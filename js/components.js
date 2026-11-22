@@ -5,7 +5,8 @@
  *  - createCountdownBar: barra de progreso regresiva (Actividad 6)
  *  - createDialog: modal neumorfista sobre <dialog> nativo (Actividad 4)
  */
-import { EMOTIONS } from './data.js';
+import { CONFIG } from './config.js';
+import { EMOTIONS, EMOTION_KEYS } from './data.js';
 import { stimulus } from './faces.js';
 import { button, formatTime, h } from './ui.js';
 
@@ -69,10 +70,16 @@ export function createVideoSim({ asset, badge = '' } = {}) {
 
 /**
  * Rejilla de rostros. Cada tarjeta tiene dos capas (neutra / cambio): el "cambio" se activa
- * añadiendo la clase `is-flashing`, sin recrear el DOM, para que los 200 ms sean exactos.
+ * añadiendo la clase `is-flashing`, sin recrear el DOM, y aparece con un fundido CSS
+ * (`fadeMs`) para que la transición sea suave y el tiempo de exposición sea exacto.
+ *
+ * @param {object} opts
+ * @param {number} opts.fadeMs     duración del fundido de entrada/salida del cambio
+ * @param {number} opts.intensity  0..1. Con SVG se dibuja la expresión parcial; con fotos se
+ *                                 mezcla la foto de la emoción sobre la neutra con esa opacidad.
  * Los rostros usan etiquetas genéricas para no desvelar la emoción a lectores de pantalla.
  */
-export function createFaceGrid(actors, { columnsClass = 'grid-cols-3' } = {}) {
+export function createFaceGrid(actors, { columnsClass = 'grid-cols-3', fadeMs = 0, intensity = 1 } = {}) {
   let locked = true;
   let selectHandler = () => {};
 
@@ -90,7 +97,15 @@ export function createFaceGrid(actors, { columnsClass = 'grid-cols-3' } = {}) {
       h('span', { class: 'face-caption' }),
     ),
   );
-  const el = h('div', { class: `face-grid grid gap-4 ${columnsClass}` }, ...cards);
+  const altMax = CONFIG.useRealAssets ? intensity : 1;
+  const el = h(
+    'div',
+    {
+      class: `face-grid grid gap-3 sm:gap-4 ${columnsClass}`,
+      style: `--fade-ms:${fadeMs}ms;--alt-max:${altMax}`,
+    },
+    ...cards,
+  );
 
   return {
     el,
@@ -99,9 +114,9 @@ export function createFaceGrid(actors, { columnsClass = 'grid-cols-3' } = {}) {
       locked = value;
       el.classList.toggle('is-locked', value);
     },
-    /** Prepara la capa "cambio" de una tarjeta con la emoción indicada. */
+    /** Prepara la capa "cambio" de una tarjeta con la emoción indicada (a la intensidad de la rejilla). */
     setChange(index, kind) {
-      cards[index].querySelector('.layer-alt').innerHTML = stimulus(kind, actors[index]);
+      cards[index].querySelector('.layer-alt').innerHTML = stimulus(kind, actors[index], { intensity });
     },
     flash: (index, on) => cards[index].classList.toggle('is-flashing', on),
     /** Muestra permanentemente la emoción de una tarjeta con su etiqueta. */
@@ -110,6 +125,38 @@ export function createFaceGrid(actors, { columnsClass = 'grid-cols-3' } = {}) {
       cards[index].querySelector('.face-caption').textContent = EMOTIONS[kind].label;
     },
     mark: (index, tone) => cards[index].classList.add(tone === 'ok' ? 'is-correct' : 'is-wrong'),
+  };
+}
+
+/**
+ * Selector de emociones con chips «hundibles» (aria-pressed).
+ * `picks` = cuántas se pueden marcar a la vez; al superarlo se descarta la más antigua.
+ */
+export function createEmotionChips({ picks = 1, keys = EMOTION_KEYS, label = 'Emociones', onChange = () => {} } = {}) {
+  let selected = [];
+  const chips = keys.map((key) =>
+    h('button', { type: 'button', class: 'neu-btn chip', 'aria-pressed': 'false', dataset: { key }, onClick: () => toggle(key) }, EMOTIONS[key].label),
+  );
+  const el = h('div', { class: 'chip-row', role: 'group', 'aria-label': label }, ...chips);
+
+  function paint() {
+    chips.forEach((chip) => chip.setAttribute('aria-pressed', String(selected.includes(chip.dataset.key))));
+  }
+  function toggle(key) {
+    selected = selected.includes(key) ? selected.filter((k) => k !== key) : [...selected, key].slice(-picks);
+    paint();
+    onChange([...selected]);
+  }
+
+  return {
+    el,
+    values: () => [...selected],
+    reset() {
+      selected = [];
+      paint();
+      onChange([]);
+    },
+    setDisabled: (value) => chips.forEach((chip) => (chip.disabled = value)),
   };
 }
 

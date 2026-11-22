@@ -11,8 +11,9 @@ import * as a5 from './activities/a5-mentira.js';
 import * as a6 from './activities/a6-similitudes.js';
 import * as a7 from './activities/a7-que-pasara.js';
 import * as a8 from './activities/a8-doblaje.js';
+import * as a12 from './activities/a12-escape-room.js';
 
-const WEEKS = { 1: [a1, a2], 2: [a3, a4], 3: [a5, a6], 4: [a7, a8] };
+const WEEKS = { 1: [a1, a2], 2: [a3, a4], 3: [a5, a6], 4: [a7, a8, a12] };
 const DEFAULT_WEEK = 1;
 
 const tabs = [...document.querySelectorAll('[role="tab"]')];
@@ -84,6 +85,23 @@ tabs.forEach((tab, index) => {
 });
 
 window.addEventListener('hashchange', () => showWeek(weekFromHash()));
+
+/* ---------- Cabecera compacta en móvil ---------- */
+// En pantallas pequeñas la cabecera fija ocupa mucho alto: se oculta al bajar y reaparece al subir
+// (o al enfocar algo dentro de ella). El marcador sigue visible en la barra de cada actividad.
+const header = document.querySelector('.app-header');
+const phone = window.matchMedia('(max-width: 40rem)');
+let lastY = window.scrollY;
+window.addEventListener(
+  'scroll',
+  () => {
+    const y = window.scrollY;
+    header.classList.toggle('is-hidden', phone.matches && y > lastY && y > 90);
+    lastY = y;
+  },
+  { passive: true },
+);
+header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
 
 // Una pestaña oculta pausa rAF pero no los relojes: se cancela para no falsear tiempos de reacción.
 document.addEventListener('visibilitychange', () => {

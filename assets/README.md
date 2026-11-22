@@ -1,12 +1,14 @@
 # Assets (imágenes y vídeos reales)
 
-Mientras `useRealAssets` sea `false` (ver `js/config.js`), la app dibuja rostros esquemáticos SVG y **no necesita ningún archivo de esta carpeta**.
+Mientras `useRealAssets` sea `false` (ver `js/config.js`), la app dibuja rostros SVG semirrealistas (ilustraciones sombreadas generadas por código, **no fotografías**) y **no necesita ningún archivo de esta carpeta**.
 
-Para pasar a estímulos reales: copia aquí los archivos con **exactamente** estos nombres y cambia `useRealAssets` a `true`.
+Para pasar a estímulos fotorrealistas (fotos reales o generadas con IA): copia aquí los archivos con **exactamente** estos nombres y cambia `useRealAssets` a `true`.
 
-## Imágenes de rostros (Actividades 1, 3, 4, 5, 6, 8)
+## Imágenes de rostros (Actividades 1, 3, 4, 5, 6, 8, 12)
 
-Un mismo número `NN` (`01`–`12`) identifica a la misma persona en todos los archivos, de modo que `neutro_03.jpg` e `ira_03.jpg` son el mismo actor. Formato recomendado: JPG, proporción 5:6 (p. ej. 500×600 px), fondo uniforme.
+Un mismo número `NN` (`01`–`12`) identifica a la misma persona en todos los archivos, de modo que `neutro_03.jpg` e `ira_03.jpg` son el mismo actor. Formato recomendado: JPG, proporción 5:6 (p. ej. 500×600 px), fondo uniforme, mismo encuadre e iluminación en todas las expresiones de una persona.
+
+**Cambios sutiles (Actividad 3):** con fotos, el cambio se logra mezclando la foto de la emoción sobre la neutra con una opacidad igual a la intensidad de cada ronda (0,55 → 0,35), con fundido suave. Por eso la foto neutra y la de la emoción deben estar perfectamente alineadas.
 
 | Estímulo | Archivos |
 |---|---|
@@ -17,8 +19,12 @@ Un mismo número `NN` (`01`–`12`) identifica a la misma persona en todos los a
 | Miedo | `miedo_01.jpg` … `miedo_12.jpg` |
 | Sorpresa | `sorpresa_01.jpg` … `sorpresa_12.jpg` |
 | Asco | `asco_01.jpg` … `asco_12.jpg` |
-| Sonrisa genuina (Duchenne) | `sonrisa-genuina_01.jpg` … `sonrisa-genuina_12.jpg` |
-| Sonrisa social / falsa | `sonrisa-falsa_01.jpg` … `sonrisa-falsa_12.jpg` |
+| Expresión genuina (Act. 5), una por emoción | `alegria-genuina_NN.jpg`, `tristeza-genuina_NN.jpg`, `ira-genuina_NN.jpg`, `miedo-genuina_NN.jpg`, `sorpresa-genuina_NN.jpg`, `asco-genuina_NN.jpg` |
+| Expresión simulada (Act. 5), una por emoción | `alegria-falsa_NN.jpg`, `tristeza-falsa_NN.jpg`, `ira-falsa_NN.jpg`, `miedo-falsa_NN.jpg`, `sorpresa-falsa_NN.jpg`, `asco-falsa_NN.jpg` |
+
+En la Actividad 5, la expresión **genuina** debe mover toda la cara (en alegría, incluido el orbicular de los ojos) y la **simulada** solo la boca; el mismo `NN` en ambas para comparar a la misma persona. Cada ronda usa una persona y una emoción distintas.
+
+**Escape room (Actividad 12):** las salas 1 y 6 muestran rostros *mezclados* (cejas y ojos de una emoción, boca de otra). Eso solo existe en SVG; con fotos necesitarías imágenes compuestas específicas o dejar esas dos salas en modo SVG.
 
 ## Vídeos (Actividades 2 y 7) — requieren un pequeño cambio de código
 

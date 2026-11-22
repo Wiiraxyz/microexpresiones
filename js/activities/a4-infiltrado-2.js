@@ -1,7 +1,7 @@
 /**
  * Actividad 4 · Tenemos un infiltrado 2.0 (Semana 2).
- * Rejilla de 12 rostros. Dos caras distintas cambian 200 ms cada una, en momentos
- * distintos. Al pulsar «Pausar / Detectar» se abre un modal con dos <select> para
+ * Rejilla de 12 rostros. Dos caras distintas cambian de expresión, cada una en un momento
+ * distinto y durante más tiempo que en la Actividad 3 de la versión inicial (≈0,8 s con fundido). Al pulsar «Pausar / Detectar» se abre un modal con dos <select> para
  * identificar las dos emociones infiltradas (1 punto por emoción correcta).
  *
  * Assets reales (cuando existan): los mismos que la Actividad 3 (12 actores).
@@ -16,7 +16,8 @@ import { button, h, randInt, sample, shuffle } from '../ui.js';
 export const id = 'a4';
 const ROUNDS = 3;
 const INFILTRATED = 2;
-const { infiltratedFlashMs: FLASH_MS, infiltratedDelayMs: DELAY, secondFlashGapMs: GAP } = CONFIG.timing;
+// Cambios más largos que en la versión inicial (antes 200 ms): ver CONFIG.timing.infiltrated.
+const { holdMs: HOLD_MS, fadeMs: FADE_MS, intensity: INTENSITY, delayMs: DELAY, gapMs: GAP } = CONFIG.timing.infiltrated;
 
 export function mount(root) {
   const shell = createShell(root, {
@@ -24,14 +25,18 @@ export function mount(root) {
     rounds: ROUNDS,
     maxScore: ROUNDS * INFILTRATED,
     instructions:
-      'Entre doce rostros neutros se infiltrarán <strong>dos cambios breves</strong>, de dos emociones distintas. ' +
+      'Entre doce rostros neutros se infiltrarán <strong>dos cambios de expresión</strong>, de dos emociones distintas y en momentos distintos. ' +
       'Cuando creas haberlos visto, pulsa <strong>«Pausar / Detectar»</strong> e indica qué emociones fueron.',
   });
 
   shell.onRound(() => renderReady());
 
   function renderReady() {
-    const grid = createFaceGrid(shuffle(ACTORS), { columnsClass: 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6' });
+    const grid = createFaceGrid(shuffle(ACTORS), {
+      columnsClass: 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6',
+      fadeMs: FADE_MS,
+      intensity: INTENSITY,
+    });
     grid.setLocked(true);
     const faces = sample([...ACTORS.keys()], INFILTRATED);
     const kinds = sample(EMOTION_KEYS, INFILTRATED);
@@ -53,9 +58,9 @@ export function mount(root) {
 
     const flashAt = (n, then) => {
       grid.flash(faces[n], true);
-      shell.after(FLASH_MS, () => {
+      shell.after(FADE_MS + HOLD_MS, () => {
         grid.flash(faces[n], false);
-        then();
+        shell.after(FADE_MS, then);
       });
     };
     shell.after(randInt(DELAY.min, DELAY.max), () =>

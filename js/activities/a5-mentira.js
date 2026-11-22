@@ -1,17 +1,21 @@
 /**
  * Actividad 5 · ¿Me estás mintiendo? (Semana 3).
- * Dos tarjetas (A y B) del mismo rostro: una con sonrisa genuina (de Duchenne) y otra
- * con sonrisa social. La tarjeta elegida queda «hundida» (estado inset) hasta confirmar.
+ * Dos tarjetas (A y B) de la misma persona expresando una emoción: en una la expresión es genuina
+ * (participa toda la cara) y en la otra simulada (solo se mueve la boca). Cada ronda cambia la
+ * persona Y el tipo de expresión (las 6 emociones básicas). La tarjeta elegida queda «hundida»
+ * (estado inset) hasta confirmar.
  *
- * Assets reales (cuando existan): sonrisa-genuina_01…_12.jpg y sonrisa-falsa_01…_12.jpg
- *   (el mismo nº de actor en ambas para comparar a la misma persona).
+ * Assets reales (cuando existan): <emocion>-genuina_01…_12.jpg y <emocion>-falsa_01…_12.jpg
+ *   (alegria, tristeza, ira, miedo, sorpresa, asco; el mismo nº de actor en ambas para comparar
+ *   a la misma persona). Ejemplo: tristeza-genuina_05.jpg y tristeza-falsa_05.jpg.
  */
 import { createShell } from '../shell.js';
+import { AUTHENTICITY_ROUNDS, emotionLabel } from '../data.js';
 import { ACTORS, stimulus } from '../faces.js';
 import { h, sample, shuffle } from '../ui.js';
 
 export const id = 'a5';
-const ROUNDS = 4;
+const ROUNDS = AUTHENTICITY_ROUNDS.length;
 const SIDES = ['A', 'B'];
 
 export function mount(root) {
@@ -21,23 +25,26 @@ export function mount(root) {
     maxScore: ROUNDS,
     noun: 'Par',
     instructions:
-      'Cada par muestra a la misma persona sonriendo. En una de las tarjetas la sonrisa es <strong>genuina</strong> y en la otra es <strong>social</strong>. ' +
-      'Selecciona la genuina y pulsa <strong>Confirmar</strong>.',
+      'Cada par muestra a una persona expresando una misma emoción. En una tarjeta la expresión es <strong>genuina</strong> y en la otra está <strong>simulada</strong>. ' +
+      'En cada par cambian la persona y la emoción. Selecciona la genuina y pulsa <strong>Confirmar</strong>.',
   });
 
-  let actors = [];
+  let plan = [];
 
   shell.onRound((i) => {
-    if (i === 0) actors = sample(ACTORS, ROUNDS);
-    renderRound(actors[i]);
+    if (i === 0) {
+      const actors = sample(ACTORS, ROUNDS);
+      plan = shuffle(AUTHENTICITY_ROUNDS).map((round, n) => ({ ...round, actor: actors[n] }));
+    }
+    renderRound(plan[i]);
   });
 
-  function renderRound(actor) {
+  function renderRound({ emotion, actor, why }) {
     const genuineSide = shuffle(SIDES)[0];
     let selected = null;
 
     const cards = SIDES.map((side) => {
-      const kind = side === genuineSide ? 'sonrisa-genuina' : 'sonrisa-falsa';
+      const kind = `${emotion}-${side === genuineSide ? 'genuina' : 'falsa'}`;
       return h(
         'button',
         { type: 'button', role: 'radio', 'aria-checked': 'false', class: 'smile-card neu-btn', dataset: { side } },
@@ -57,8 +64,10 @@ export function mount(root) {
       { label: 'Confirmar elección', variant: 'primary', disabled: true, onClick: () => resolve() },
     ]);
 
-    shell.stage.replaceChildren(h('div', { class: 'smile-pair', role: 'radiogroup', 'aria-label': '¿Qué sonrisa es genuina?' }, ...cards));
-    shell.say('Elige la tarjeta con la sonrisa genuina.');
+    shell.stage.replaceChildren(
+      h('div', { class: 'smile-pair', role: 'radiogroup', 'aria-label': '¿Qué expresión es genuina?' }, ...cards),
+    );
+    shell.say('Elige la tarjeta con la expresión genuina.');
 
     function resolve() {
       shell.settle();
@@ -71,9 +80,8 @@ export function mount(root) {
       const ok = selected === genuineSide;
       if (ok) shell.award();
       shell.say(
-        `${ok ? 'Correcto' : 'Incorrecto'}: la sonrisa genuina era la tarjeta ${genuineSide}. ` +
-          'En la sonrisa de Duchenne participa el orbicular de los ojos (AU6) junto al cigomático mayor (AU12): ' +
-          'mejillas elevadas y «patas de gallo». Es un indicador orientativo, no una prueba concluyente de sinceridad.',
+        `${ok ? 'Correcto' : 'Incorrecto'}: la expresión genuina de ${emotionLabel(emotion).toLowerCase()} era la tarjeta ${genuineSide}. ${why} ` +
+          'Es un indicador orientativo, no una prueba concluyente de sinceridad.',
         ok ? 'ok' : 'err',
       );
       shell.setActions([shell.nextAction()]);

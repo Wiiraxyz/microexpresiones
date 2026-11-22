@@ -69,9 +69,12 @@ body {
 /* ---------- 4. Cabecera fija y navegación ---------- */
 .app-header {
   position: sticky; top: 0; z-index: 40;
+  padding-top: env(safe-area-inset-top); /* muesca / barra de estado del móvil */
   background: var(--bg);
   box-shadow: 0 10px 18px -10px var(--sh-dark);
+  transition: transform .25s ease;
 }
+.app-header.is-hidden { transform: translateY(-100%); } /* móvil: se oculta al bajar (app.js) */
 .app-header__inner {
   max-width: 64rem; margin: 0 auto; padding: 1rem 1.25rem .5rem;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
@@ -97,11 +100,19 @@ body {
 .week-tab__n { font-size: .9rem; font-weight: 700; white-space: nowrap; }
 .week-tab__t { font-size: .72rem; font-weight: 500; color: var(--ink-soft); }
 .week-tab[aria-selected="true"] { color: var(--accent); }
+/* Móvil: cabecera compacta (≈100 px en vez de ≈190 px). */
 @media (max-width: 40rem) {
-  .app-header__inner { padding-inline: 1rem; }
-  .week-tabs { gap: .5rem; padding-inline: 1rem; }
-  .week-tab { padding-inline: .25rem; }
-  .week-tab__t { display: none; }
+  html { scroll-padding-top: 6.5rem; }
+  .app-header__kicker, .app-header__title-tail, .week-tab__t { display: none; }
+  .app-header__inner { flex-wrap: nowrap; gap: .75rem; padding: .6rem 1rem .35rem; }
+  .app-header__title { font-size: 1rem; }
+  .score-box { flex: none; gap: .4rem; padding: .3rem .85rem; }
+  .score-box__label { /* oculto a la vista, accesible para lectores de pantalla */
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .score-box__value { font-size: 1.2rem; }
+  .week-tabs { gap: .5rem; padding: .3rem 1rem .7rem; }
+  .week-tab { padding: .5rem .25rem; }
   .week-tab__n { font-size: .78rem; }
 }
 
@@ -218,11 +229,11 @@ select.neu-field {
 .face-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding: .5rem; }
 .face-card { position: relative; padding: 8px; aspect-ratio: 5 / 6; border-radius: 22px; overflow: hidden; }
 .face-layer { position: absolute; inset: 8px; display: block; }
-/* Sin transición: el cambio debe durar exactamente los ms configurados. */
-.face-layer { transition: none; }
-.layer-alt { visibility: hidden; }
-.face-card.is-flashing .layer-alt { visibility: visible; }
-.face-card.is-flashing .layer-base { visibility: hidden; }
+/* La capa neutra siempre está debajo; la del cambio aparece y se desvanece con un fundido
+   (--fade-ms lo fija cada actividad) hasta --alt-max (<1 solo con fotos reales: mezcla parcial). */
+.layer-alt { opacity: 0; transition: opacity var(--fade-ms, 0ms) ease-in-out; }
+.face-card.is-flashing .layer-alt { opacity: var(--alt-max, 1); }
+.face-card.is-revealed .layer-alt { opacity: 1; }
 .face-caption {
   position: absolute; left: 0; right: 0; bottom: 0; padding: .3rem; text-align: center;
   background: rgba(224, 229, 236, .92); font-size: .78rem; font-weight: 700; color: var(--ink);
@@ -237,12 +248,16 @@ select.neu-field {
 @media (min-width: 48rem) { .a1-layout { grid-template-columns: minmax(15rem, 20rem) 1fr; align-items: start; } }
 
 .face-stage { position: relative; aspect-ratio: 5 / 6; width: 100%; max-width: 20rem; margin: 0 auto; padding: 0; }
-.face-stage__render { position: absolute; inset: 4%; }
+/* El marco es el único destino de soltado: soltar la pieza en cualquier punto de la cara la coloca
+   en su región. Las zonas hijas son solo guía visual y no capturan el puntero. */
+.face-stage__frame { position: absolute; inset: 4%; border-radius: 14px; }
+.face-stage__face { position: absolute; inset: 0; overflow: hidden; border-radius: 14px; }
+.face-stage__frame.is-over { outline: 3px solid var(--accent); outline-offset: 3px; }
 
-/* Zonas de destino sobre el rostro (porcentajes sobre el viewBox 200×240 del SVG). */
+/* Posición (left/top/width/height) en línea desde REGION_BOX de js/faces.js: mismo viewBox que el SVG. */
 .drop-zone {
-  position: absolute; left: 10%; right: 10%; box-sizing: border-box;
-  border: 2px dashed rgba(77, 89, 109, .55); border-radius: 14px;
+  position: absolute; box-sizing: border-box; pointer-events: none;
+  border: 2px dashed rgba(255, 255, 255, .65); border-radius: 12px;
   transition: background .12s ease, border-color .12s ease;
 }
 /* Etiqueta a caballo sobre el borde, con fondo sólido, para no tapar los rasgos del rostro. */
@@ -250,13 +265,11 @@ select.neu-field {
   content: attr(aria-label); position: absolute; left: 10px; top: -.55rem; padding: 0 .35rem; border-radius: 6px;
   background: var(--bg); font-size: .6rem; font-weight: 700; line-height: 1.1rem; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft);
 }
-.drop-zone--brows { top: 24%; height: 13%; }
-.drop-zone--eyes  { top: 38%; height: 14%; }
-.drop-zone--mouth { top: 54%; height: 31%; }
-.drop-zone.is-over     { background: rgba(31, 95, 139, .16); border: 2px solid var(--accent); }
-.drop-zone.is-wrong    { border: 2px solid var(--err); background: rgba(165, 52, 58, .12); }
-.drop-zone.is-rejected { animation: shake .3s ease; border-color: var(--warn); }
-@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+/* Mientras se arrastra una pieza se resalta la región a la que pertenece. */
+.a1-layout[data-drag-region="brows"] .drop-zone--brows,
+.a1-layout[data-drag-region="eyes"] .drop-zone--eyes,
+.a1-layout[data-drag-region="mouth"] .drop-zone--mouth { border: 2px solid var(--accent); background: rgba(31, 95, 139, .22); }
+.drop-zone.is-wrong { border: 2px solid var(--err); background: rgba(165, 52, 58, .18); }
 
 .prompt { margin-bottom: 1.25rem; }
 .prompt__kicker { margin: 0; font-size: .85rem; color: var(--ink-soft); }
@@ -269,6 +282,7 @@ select.neu-field {
 .palette__pieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .85rem; padding: .4rem; }
 
 .piece { flex-direction: column; gap: .4rem; padding: .55rem; border-radius: 14px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.piece__img { display: block; width: 100%; }
 .piece__label { font-size: .72rem; font-weight: 600; line-height: 1.2; text-align: center; color: var(--ink-soft); }
 .piece[aria-pressed="true"] { color: var(--accent); outline: 2px solid var(--accent); outline-offset: -2px; }
 .piece.is-dragging { opacity: .35; }
@@ -304,6 +318,42 @@ select.neu-field {
 .reference { padding: 1rem 1.2rem; }
 .reference p { margin: .15rem 0 0; }
 .reference__tag { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+
+/* ---------- 15b. Chips de emoción y Actividad 12 · Escape room ---------- */
+.chip-row { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; padding: .35rem; }
+.neu-btn--chip, .chip { padding: .55rem 1.05rem; border-radius: 14px; font-size: .9rem; }
+.chip[aria-pressed="true"] { color: var(--accent); outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.escape { display: grid; gap: 1.1rem; }
+.escape__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.escape__room { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.escape__brief { max-width: 65ch; margin: 0; color: var(--ink-soft); }
+.escape__ask { margin: .25rem 0 0; font-weight: 600; }
+.escape__body { display: grid; gap: 1rem; justify-items: center; }
+.escape__body .field__label { margin: .25rem 0 0; }
+
+.locks { display: flex; gap: .55rem; margin: 0; padding: .3rem; list-style: none; }
+.lock { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; box-shadow: var(--raised-sm); color: var(--ink-soft); }
+.lock svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lock.is-current { box-shadow: var(--inset-sm); color: var(--accent); }
+.lock.is-open { color: var(--ok); }
+
+.escape__face, .escape__flash { width: min(100%, 14rem); margin: 0; }
+.escape__face { display: grid; aspect-ratio: 5 / 6; padding: 8px; box-sizing: border-box; border-radius: 22px; box-shadow: var(--raised); overflow: hidden; }
+.escape__face > .face-svg { border-radius: 14px; }
+
+.seq-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 0; padding: .3rem; list-style: none; }
+.seq-slot { min-width: 6.5rem; padding: .55rem .8rem; border-radius: 14px; box-shadow: var(--inset-sm); text-align: center; font-weight: 600; }
+
+.legend { display: grid; grid-template-columns: repeat(3, auto 1fr); gap: .4rem .9rem; align-items: baseline; box-sizing: border-box; width: min(100%, 32rem); margin: 0; padding: .9rem 1.1rem; }
+.legend dt { font-size: .85rem; color: var(--ink-soft); }
+.legend dd { margin: 0; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+@media (max-width: 30rem) { .legend { grid-template-columns: repeat(2, auto 1fr); } }
+
+.cipher-faces { display: flex; justify-content: center; gap: .8rem; width: 100%; }
+.cipher-faces .escape__face { flex: 0 1 9.5rem; min-width: 0; }
+.code-input { width: 11rem; text-align: center; font-size: 1.6rem; font-weight: 700; letter-spacing: .6rem; font-variant-numeric: tabular-nums; }
+.story { box-sizing: border-box; width: min(100%, 38rem); margin: 0; padding: 1.1rem 1.3rem; font-size: 1.05rem; }
 
 /* ---------- 16. Modal (<dialog>) ---------- */
 .neu-dialog {

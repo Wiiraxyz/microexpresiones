@@ -18,8 +18,8 @@ import { createFaceGrid } from '../components.js';
 import { buildLevels, createStaircase, describeLevel } from '../adaptive.js';
 import { CONFIG } from '../config.js';
 import { EMOTION_KEYS, emotionLabel } from '../data.js';
-import { ACTORS, usePhotos } from '../faces.js';
-import { h, randInt, sample, shuffle } from '../ui.js';
+import { pickActors, usePhotos } from '../faces.js';
+import { h, randInt, shuffle } from '../ui.js';
 
 export const id = 'a3';
 const FACES = 6;
@@ -60,7 +60,7 @@ export function mount(root) {
 
   function renderReady(kind, level) {
     const target = randInt(0, FACES - 1);
-    const grid = createFaceGrid(sample(ACTORS, FACES), {
+    const grid = createFaceGrid(pickActors(FACES), {
       columnsClass: 'grid-cols-2 sm:grid-cols-3',
       fadeMs: FADE_MS,
       intensity: level.intensity,

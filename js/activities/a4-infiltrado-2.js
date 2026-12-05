@@ -16,11 +16,12 @@ import { createDialog, createFaceGrid } from '../components.js';
 import { buildLevels, createStaircase, describeLevel } from '../adaptive.js';
 import { CONFIG } from '../config.js';
 import { EMOTIONS, EMOTION_KEYS, emotionLabel } from '../data.js';
-import { ACTORS, usePhotos } from '../faces.js';
-import { button, h, randInt, sample, shuffle } from '../ui.js';
+import { pickActors, usePhotos } from '../faces.js';
+import { button, h, randInt, sample } from '../ui.js';
 
 export const id = 'a4';
 const INFILTRATED = 2;
+const FACES = CONFIG.useRealAssets ? 10 : 12; // con pocas identidades fotografiadas, se repiten
 const A = CONFIG.adaptive.a4;
 const LEVELS = buildLevels(A);
 const { fadeMs: FADE_MS, delayMs: DELAY, gapMs: GAP } = CONFIG.timing.infiltrated;
@@ -53,15 +54,15 @@ export function mount(root) {
   });
 
   function renderReady(level) {
-    const grid = createFaceGrid(shuffle(ACTORS), {
+    const grid = createFaceGrid(pickActors(FACES), {
       // 10 identidades (fotos) → 5 columnas; 12 (SVG) → 6
-      columnsClass: `grid-cols-3 sm:grid-cols-4 ${ACTORS.length % 5 === 0 ? 'lg:grid-cols-5' : 'lg:grid-cols-6'}`,
+      columnsClass: `grid-cols-3 sm:grid-cols-4 ${FACES % 5 === 0 ? 'lg:grid-cols-5' : 'lg:grid-cols-6'}`,
       fadeMs: FADE_MS,
       intensity: level.intensity,
       photo: usePhotos(['neutro', ...EMOTION_KEYS]), // sin foto neutra, toda la rejilla va en SVG
     });
     grid.setLocked(true);
-    const faces = sample([...ACTORS.keys()], INFILTRATED);
+    const faces = sample([...Array(FACES).keys()], INFILTRATED);
     const kinds = sample(EMOTION_KEYS, INFILTRATED);
     faces.forEach((face, n) => grid.setChange(face, kinds[n]));
 

@@ -16,11 +16,18 @@
  */
 import { CONFIG } from './config.js';
 import { EMOTION_KEYS } from './data.js';
-import { pad } from './ui.js';
+import { pad, shuffle } from './ui.js';
 
 export const REGIONS = ['brows', 'eyes', 'mouth'];
 // Con fotos, las identidades son las de las fotos (10); con SVG hay 12.
 export const ACTORS = Array.from({ length: CONFIG.useRealAssets ? CONFIG.photos.actors : 12 }, (_, i) => i + 1);
+
+/** `n` identidades al azar; si hay menos de `n`, se repiten (sin repetir ninguna antes de usarlas todas). */
+export const pickActors = (n) => {
+  const out = [];
+  while (out.length < n) out.push(...shuffle(ACTORS));
+  return out.slice(0, n);
+};
 
 /* ---------- Disponibilidad de fotos ---------- */
 /** ¿Hay fotos de este tipo (ira, 

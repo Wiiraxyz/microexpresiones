@@ -3,3 +3,5 @@ node_modules/
 Thumbs.db
 *.log
 .claude/
+# originales de las caras antes de importarlas (ver herramientas/GENERAR_CARAS.md)
+herramientas/entrada/

@@ -19,7 +19,7 @@ import { createShell } from '../shell.js';
 import { createEmotionChips } from '../components.js';
 import { CONFIG } from '../config.js';
 import { BLEND_STORIES, EMOTION_KEYS, UPPER_FACE_EMOTIONS, emotionLabel } from '../data.js';
-import { ACTORS, blendSvg, emotionPool, stimulus, usePhotos } from '../faces.js';
+import { ACTORS, blendSvg, emotionPool, pickActors, stimulus, usePhotos } from '../faces.js';
 import { button, h, randInt, sample, shuffle } from '../ui.js';
 
 export const id = 'a12';
@@ -63,7 +63,7 @@ function roomBlend(_shell, actor) {
 
 function roomOdd() {
   const [main, odd] = sample(emotionPool(), 2); // con fotos, solo emociones que tienen foto
-  const actors = sample(ACTORS, 6);
+  const actors = pickActors(6);
   const oddIndex = randInt(0, 5);
   let selected = null;
   const cards = actors.map((actor, i) =>
@@ -321,7 +321,7 @@ export function mount(root) {
   let actors = [];
 
   shell.onRound((i) => {
-    if (i === 0) actors = sample(ACTORS, BUILDERS.length);
+    if (i === 0) actors = pickActors(BUILDERS.length);
     present(i, BUILDERS[i](shell, actors[i]) ?? {});
   });
 

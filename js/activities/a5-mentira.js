@@ -11,8 +11,8 @@
  */
 import { createShell } from '../shell.js';
 import { AUTHENTICITY_ROUNDS, emotionLabel } from '../data.js';
-import { ACTORS, stimulus } from '../faces.js';
-import { h, sample, shuffle } from '../ui.js';
+import { pickActors, stimulus } from '../faces.js';
+import { h, shuffle } from '../ui.js';
 
 export const id = 'a5';
 const ROUNDS = AUTHENTICITY_ROUNDS.length;
@@ -33,7 +33,7 @@ export function mount(root) {
 
   shell.onRound((i) => {
     if (i === 0) {
-      const actors = sample(ACTORS, ROUNDS);
+      const actors = pickActors(ROUNDS);
       plan = shuffle(AUTHENTICITY_ROUNDS).map((round, n) => ({ ...round, actor: actors[n] }));
     }
     renderRound(plan[i]);

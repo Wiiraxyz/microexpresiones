@@ -19,7 +19,7 @@ import { createShell } from '../shell.js';
 import { createEmotionChips } from '../components.js';
 import { CONFIG } from '../config.js';
 import { BLEND_STORIES, EMOTION_KEYS, UPPER_FACE_EMOTIONS, emotionLabel } from '../data.js';
-import { ACTORS, blendSvg, emotionPool, pickActors, stimulus, usePhotos } from '../faces.js';
+import { ACTORS, blendSvg, compositeActor, emotionPool, pickActors, stimulus, usePhotos } from '../faces.js';
 import { button, h, randInt, sample, shuffle } from '../ui.js';
 
 export const id = 'a12';
@@ -242,7 +242,7 @@ function roomCamera(shell, actor) {
   const stage = h(
     'div',
     { class: 'face-card neu-raised escape__flash', style: `--fade-ms:${T.flashFadeMs}ms;--alt-max:1` },
-    h('span', { class: 'face-layer layer-base', html: stimulus('neutro', actor, { photo: false }) }), // la mezcla solo existe en SVG
+    h('span', { class: 'face-layer layer-base', html: stimulus('neutro', compositeActor(actor)) }), // misma identidad que la mezcla
     h('span', { class: 'face-layer layer-alt', html: blendSvg({ upper, lower }, { actor, intensity: 0.9 }) }),
   );
   const startBtn = button('Mostrar microexpresión', {

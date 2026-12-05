@@ -705,7 +705,7 @@ export function stimulus(kind, actor = 1, { label = 'Rostro', intensity = 1, pho
   }
   if (photo) {
     // data-*: si la foto no existe, el listener de ensureShared() la sustituye por el SVG equivalente.
-    return `<img class="face-img" src="${CONFIG.assetsDir}/${kind}_${pad(actor)}.jpg" alt="${label}" draggable="false" data-kind="${kind}" data-actor="${actor}" data-intensity="${intensity}">`;
+    return `<img class="face-img" src="${photoUrl(kind, actor)}" alt="${label}" draggable="false" data-kind="${kind}" data-actor="${actor}" data-intensity="${intensity}">`;
   }
   return faceSvg(FACE_SPECS[kind], { actor, label, intensity });
 }
@@ -722,6 +722,8 @@ export const PHOTO_BOX = Object.freeze({
 const PREVIEW_PHOTO = { brows: [50, 35.5, 54, 11], eyes: [50, 43.5, 54, 9], mouth: [50, 65, 42, 24] };
 // La persona 04 está encuadrada de otra forma: el montaje de solo boca le deforma la nariz.
 export const COMPOSITE_ACTORS = CONFIG.useRealAssets ? ACTORS.filter((a) => a !== 4) : ACTORS;
+/** Identidad válida para montajes. */
+export const compositeActor = (a) => (COMPOSITE_ACTORS.includes(a) ? a : COMPOSITE_ACTORS[0]);
 const LIPS_BOX = { cx: 50, cy: 68, rx: 22, ry: 11 }; // sin nariz: para la expresión simulada
 
 /** De qué foto sale cada variante de cada región. */
@@ -730,7 +732,7 @@ const PHOTO_SOURCE = {
   eyes: { neutral: 'neutro', wide: 'sorpresa', narrow: 'ira', droop: 'tristeza', squint: 'alegria' },
   mouth: { neutral: 'neutro', smile: 'alegria', frown: 'tristeza', pressed: 'ira', stretched: 'miedo', open: 'sorpresa', snarl: 'asco' },
 };
-const photoUrl = (kind, actor) => `${CONFIG.assetsDir}/${kind}_${pad(actor)}.jpg`;
+const photoUrl = (kind, actor) => `${CONFIG.assetsDir}/${kind}_${pad(actor)}.jpg?v=${CONFIG.photos.version}`;
 
 /** Cara neutra con las regiones indicadas en `spec` tomadas de las fotos correspondientes. */
 export function composedPhoto(spec = {}, actor = 1, { label = 'Rostro', lipsOnly = false } = {}) {
@@ -755,6 +757,10 @@ export function photoPreview(region, variant, actor = 1) {
 
 /** Rostro con regiones tomadas de emociones distintas (escape room). */
 export function blendSvg({ upper, lower }, { actor = 1, label = 'Rostro', intensity = 1 } = {}) {
+  if (CONFIG.useRealAssets) {
+    const spec = { brows: BASE_SPECS[upper].brows, eyes: BASE_SPECS[upper].eyes, mouth: BASE_SPECS[lower].mouth };
+    return composedPhoto(spec, compositeActor(actor), { label });
+  }
   return faceSvg(
     { brows: BASE_SPECS[upper].brows, eyes: BASE_SPECS[upper].eyes, mouth: BASE_SPECS[lower].mouth },
     { actor, label, intensity },

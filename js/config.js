@@ -22,6 +22,7 @@ export const CONFIG = Object.freeze({
    * `ratio` = proporción de las fotos (ancho / alto); se aplica a todos los marcos de rostro.
    */
   photos: Object.freeze({
+    version: 3, // súbela al cambiar fotos: evita que el navegador muestre las antiguas
     actors: 5,
     kinds: Object.freeze(['neutro', 'alegria', 'tristeza', 'ira', 'miedo', 'sorpresa', 'asco']),
     ratio: '5 / 6',

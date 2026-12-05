@@ -5,13 +5,15 @@
  * persona Y el tipo de expresión (las 6 emociones básicas). La tarjeta elegida queda «hundida»
  * (estado inset) hasta confirmar.
  *
- * Assets reales (cuando existan): <emocion>-genuina_01…_12.jpg y <emocion>-falsa_01…_12.jpg
+ * Con fotos: genuina = foto de la emoción; simulada = montaje de la cara neutra con solo la boca de
+ * esa emoción (stimulus/composedPhoto en js/faces.js). Si algún día hay fotos reales simuladas,
+ * habrá que cargarlas ahí. Nombres previstos: <emocion>-genuina_01…_12.jpg y <emocion>-falsa_01…_12.jpg
  *   (alegria, tristeza, ira, miedo, sorpresa, asco; el mismo nº de actor en ambas para comparar
  *   a la misma persona). Ejemplo: tristeza-genuina_05.jpg y tristeza-falsa_05.jpg.
  */
 import { createShell } from '../shell.js';
 import { AUTHENTICITY_ROUNDS, emotionLabel } from '../data.js';
-import { pickActors, stimulus } from '../faces.js';
+import { COMPOSITE_ACTORS, stimulus } from '../faces.js';
 import { h, shuffle } from '../ui.js';
 
 export const id = 'a5';
@@ -33,7 +35,8 @@ export function mount(root) {
 
   shell.onRound((i) => {
     if (i === 0) {
-      const actors = pickActors(ROUNDS);
+      // se repiten identidades si hay menos que rondas
+      const actors = [...shuffle(COMPOSITE_ACTORS), ...shuffle(COMPOSITE_ACTORS)];
       plan = shuffle(AUTHENTICITY_ROUNDS).map((round, n) => ({ ...round, actor: actors[n] }));
     }
     renderRound(plan[i]);

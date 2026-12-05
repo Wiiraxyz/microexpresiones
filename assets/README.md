@@ -5,8 +5,8 @@
 **5 identidades × 7 expresiones** (neutra y las 6 emociones), generadas con IA, a 600 × 720 px (5:6). Se importan desde `herramientas/entrada/` con `herramientas/importar-caras.ps1`, que alinea cada foto con la neutra de su persona. Las actividades que necesitan más rostros repiten identidades.
 
 Pendiente:
-- Expresiones simuladas `<emocion>-falsa_NN` (la Actividad 5 sigue en SVG).
-- Persona 04: algunas fotos originales llevan camiseta (queda fuera del recorte) y la de ira se alineó por los ojos; conviene repetirla.
+- Actividades 1 y 5: se montan a partir de estas fotos (la «simulada» de la A5 es la neutra con solo la boca de la emoción; la persona 04 no se usa en la A5). Son montajes: que el equipo clínico los valide.
+- Persona 04 (encuadre distinto): algunas fotos originales llevan camiseta (queda fuera del recorte) y la de ira se alineó por los ojos; conviene repetirla.
 - Más identidades (idealmente 10).
 - Revisión clínica de que cada foto muestra la emoción de su nombre.
 `?assets=svg` al final de la URL fuerza los rostros SVG (útil para comparar o depurar). Con `useRealAssets: false` en `js/config.js` la app dibuja todo en SVG (ilustraciones sombreadas generadas por código, **no fotografías**) y no necesita ningún archivo de esta carpeta.

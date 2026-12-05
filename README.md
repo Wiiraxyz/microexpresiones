@@ -57,4 +57,4 @@ Todo está en `js/config.js`: niveles, rondas y extremos fácil/difícil de las 
 
 ## Rostros: placeholders y estímulos reales
 
-Hay **fotos generadas con IA** (5 identidades × neutra y 6 emociones); la Actividad 1, la 5 y las caras mezcladas del escape room usan **ilustraciones SVG**. Ver [`assets/README.md`](assets/README.md) y `photos` en `js/config.js`. `?assets=svg` fuerza el SVG.
+Hay **fotos generadas con IA** (5 identidades × neutra y 6 emociones); las Actividades 1 y 5 se montan a partir de esas fotos; solo las caras mezcladas del escape room usan **ilustraciones SVG**. Ver [`assets/README.md`](assets/README.md) y `photos` en `js/config.js`. `?assets=svg` fuerza el SVG.

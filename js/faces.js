@@ -697,12 +697,62 @@ export function featurePreview(region, variant, actor = 1) {
  */
 export function stimulus(kind, actor = 1, { label = 'Rostro', intensity = 1, photo = hasPhoto(kind) } = {}) {
   ensureShared();
+  // Actividad 5 con fotos: genuina = la foto completa; simulada = neutra con SOLO la boca de la emoción.
+  const [emotion, variant] = kind.split('-');
+  if (variant && hasPhoto(emotion) && hasPhoto('neutro')) {
+    if (variant === 'genuina') return stimulus(emotion, actor, { label, intensity });
+    return composedPhoto({ mouth: FACE_SPECS[emotion].mouth }, actor, { label, lipsOnly: true });
+  }
   if (photo) {
     // data-*: si la foto no existe, el listener de ensureShared() la sustituye por el SVG equivalente.
     return `<img class="face-img" src="${CONFIG.assetsDir}/${kind}_${pad(actor)}.jpg" alt="${label}" draggable="false" data-kind="${kind}" data-actor="${actor}" data-intensity="${intensity}">`;
   }
   return faceSvg(FACE_SPECS[kind], { actor, label, intensity });
 }
+/* ---------- Montaje de rasgos con fotos (Actividades 1 y 5) ----------
+ * Las fotos de una persona están alineadas con su neutra, así que se puede tomar una región de la
+ * foto de una emoción y superponerla (con borde difuminado) sobre la neutra.
+ * Cajas en % de la foto: centro (cx, cy) y radios (rx, ry). */
+export const PHOTO_BOX = Object.freeze({
+  brows: { cx: 50, cy: 34, rx: 32, ry: 8 },
+  eyes: { cx: 50, cy: 43.5, rx: 31, ry: 6 },
+  mouth: { cx: 50, cy: 65, rx: 25, ry: 16 },
+});
+// Encuadre de las miniaturas (centro, ancho y alto en % de la foto).
+const PREVIEW_PHOTO = { brows: [50, 35.5, 54, 11], eyes: [50, 43.5, 54, 9], mouth: [50, 65, 42, 24] };
+// La persona 04 está encuadrada de otra forma: el montaje de solo boca le deforma la nariz.
+export const COMPOSITE_ACTORS = CONFIG.useRealAssets ? ACTORS.filter((a) => a !== 4) : ACTORS;
+const LIPS_BOX = { cx: 50, cy: 68, rx: 22, ry: 11 }; // sin nariz: para la expresión simulada
+
+/** De qué foto sale cada variante de cada región. */
+const PHOTO_SOURCE = {
+  brows: { neutral: 'neutro', raised: 'sorpresa', lowered: 'ira', sadInner: 'tristeza', fearRaised: 'miedo' },
+  eyes: { neutral: 'neutro', wide: 'sorpresa', narrow: 'ira', droop: 'tristeza', squint: 'alegria' },
+  mouth: { neutral: 'neutro', smile: 'alegria', frown: 'tristeza', pressed: 'ira', stretched: 'miedo', open: 'sorpresa', snarl: 'asco' },
+};
+const photoUrl = (kind, actor) => `${CONFIG.assetsDir}/${kind}_${pad(actor)}.jpg`;
+
+/** Cara neutra con las regiones indicadas en `spec` tomadas de las fotos correspondientes. */
+export function composedPhoto(spec = {}, actor = 1, { label = 'Rostro', lipsOnly = false } = {}) {
+  const layers = REGIONS.filter((r) => spec[r] && spec[r] !== 'neutral').map((region) => {
+    const { cx, cy, rx, ry } = lipsOnly && region === 'mouth' ? LIPS_BOX : PHOTO_BOX[region];
+    const mask = `radial-gradient(ellipse ${rx}% ${ry}% at ${cx}% ${cy}%, #000 68%, transparent 100%)`;
+    return `<img src="${photoUrl(PHOTO_SOURCE[region][spec[region]], actor)}" alt="" draggable="false" style="-webkit-mask-image:${mask};mask-image:${mask}">`;
+  });
+  return `<span class="face-comp" role="img" aria-label="${label}"><img src="${photoUrl('neutro', actor)}" alt="" draggable="false">${layers.join('')}</span>`;
+}
+
+/** Miniatura fotográfica de un rasgo (piezas de la Actividad 1). */
+export function photoPreview(region, variant, actor = 1) {
+  const [cx, cy, w, h] = PREVIEW_PHOTO[region];
+  const x = cx - w / 2;
+  const y = cy - h / 2;
+  const style =
+    `aspect-ratio:${(w * 5) / (h * 6)};background-image:url('${photoUrl(PHOTO_SOURCE[region][variant], actor)}');` +
+    `background-size:${10000 / w}% auto;background-position:${(x / (100 - w)) * 100}% ${(y / (100 - h)) * 100}%`;
+  return `<span class="piece-photo" aria-hidden="true" style="${style}"></span>`;
+}
+
 /** Rostro con regiones tomadas de emociones distintas (escape room). */
 export function blendSvg({ upper, lower }, { actor = 1, label = 'Rostro', intensity = 1 } = {}) {
   return faceSvg(

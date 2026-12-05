@@ -7,19 +7,29 @@
  * puede ir a una). Las zonas punteadas son una guía visual: antes se exigía acertar la zona exacta
  * y, al no coincidir con las cejas dibujadas, las cejas se rechazaban y nada puntuaba.
  *
- * Asset real (opcional): las piezas son SVG generados; no requieren archivos.
+ * Con fotos, la cara es la neutra de una persona y cada pieza es un recorte de sus fotos de emoción
+ * (composedPhoto, js/faces.js). Sin fotos, se usan piezas SVG.
  */
 import { createShell } from '../shell.js';
 import { enableDragDrop } from '../dragdrop.js';
 import { EMOTIONS, EMOTION_KEYS, PIECES, REGION_LABELS } from '../data.js';
-import { FACE_SPECS, REGIONS, REGION_BOX, VIEWBOX, faceSvg, featurePreview } from '../faces.js';
+import { CONFIG } from '../config.js';
+import { FACE_SPECS, REGIONS, REGION_BOX, VIEWBOX, PHOTO_BOX, composedPhoto, faceSvg, featurePreview, photoPreview } from '../faces.js';
 import { h, shuffle } from '../ui.js';
 
 export const id = 'a1';
-const ACTOR = 4;
+const PHOTOS = CONFIG.useRealAssets; // con fotos, la cara y las piezas son recortes reales
+const ACTOR = PHOTOS ? 2 : 4;
+const preview = PHOTOS ? photoPreview : featurePreview;
 
 /** Posición de una zona guía en % del lienzo, derivada del mismo viewBox que dibuja el rostro. */
 function zoneStyle(region) {
+  if (PHOTOS) {
+    const { cx, cy, rx, ry } = PHOTO_BOX[region];
+    const top = region === 'mouth' ? cy - 8 : cy - ry * 0.75;
+    const height = region === 'mouth' ? 20 : ry * 1.5;
+    return `left:${cx - rx}%;top:${top}%;width:${rx * 2}%;height:${height}%`;
+  }
   const { x, y, w, h: height } = REGION_BOX[region];
   const pct = (v, total) => `${((v / total) * 100).toFixed(2)}%`;
   return `left:${pct(x, VIEWBOX.w)};top:${pct(y, VIEWBOX.h)};width:${pct(w, VIEWBOX.w)};height:${pct(height, VIEWBOX.h)}`;
@@ -85,7 +95,7 @@ export function mount(root) {
               h(
                 'button',
                 { type: 'button', class: 'piece neu-btn', dataset: { region, variant }, 'aria-label': `${REGION_LABELS[region]}: ${label}`, 'aria-pressed': 'false' },
-                h('span', { class: 'piece__img', html: featurePreview(region, variant, ACTOR) }),
+                h('span', { class: 'piece__img', html: preview(region, variant, ACTOR) }),
                 h('span', { class: 'piece__label' }, label),
               ),
             ),
@@ -127,7 +137,8 @@ export function mount(root) {
 
   /** Repinta la cara y el estado "hundido" de las piezas colocadas. */
   function draw() {
-    faceHost.innerHTML = faceSvg(face, { actor: ACTOR, label: 'Rostro en construcción' });
+    const label = 'Rostro en construcción';
+    faceHost.innerHTML = PHOTOS ? composedPhoto(face, ACTOR, { label }) : faceSvg(face, { actor: ACTOR, label });
     shell.stage.querySelectorAll('.piece').forEach((piece) => {
       const { region, variant } = piece.dataset;
       piece.setAttribute('aria-pressed', String(face[region] === variant));

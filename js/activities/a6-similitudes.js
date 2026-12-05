@@ -23,9 +23,8 @@ export function mount(root) {
     rounds: SIMILAR_PAIRS.length,
     maxScore: SIMILAR_PAIRS.length,
     noun: 'Tarjeta',
-    instructions:
-      'La imagen se mostrará solo <strong>medio segundo</strong>. Después tendrás <strong>3 segundos</strong> para elegir qué emoción viste ' +
-      'entre dos opciones muy parecidas.',
+    instructions: 'Mira la cara y decide qué emoción era.',
+    steps: ['Mira 0,5 s', 'Decide en 3 s', 'Aprende'],
   });
 
   let rounds = [];
@@ -79,6 +78,7 @@ export function mount(root) {
         if (b.dataset.key === truth) b.classList.add('is-correct');
         else if (b.dataset.key === key) b.classList.add('is-wrong');
       });
+      card.dataset.label = emotionLabel(truth);
       card.innerHTML = stimulus(truth, actor); // revela la imagen para aprender del rasgo
       if (key === truth) {
         shell.award();

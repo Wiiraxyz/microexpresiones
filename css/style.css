@@ -386,3 +386,107 @@ select.neu-field {
     animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important;
   }
 }
+
+/* ==========================================================================
+   19. Capa visual v2: blanco y negro con más contraste; color solo en correcciones.
+   Sin animaciones mientras se muestra un rostro (alterarían los tiempos).
+   ========================================================================== */
+:root { --bg: #ececec; --sh-dark: #c4c4c4; --ok: #17803d; --err: #c62828; --ok-soft: #e4f4e9; --err-soft: #fbe7e7;
+  --font: "Manrope", ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+
+/* Tarjetas blancas sobre gris */
+.neu-card { --bg: #ffffff; --sh-dark: #cdcdcd; --sh-light: #f4f4f4; background: var(--bg); border: 1px solid #e2e2e2;
+  box-shadow: 0 14px 34px -18px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.06); }
+
+/* Botones: principal negro, secundarios con borde */
+.neu-card .neu-btn { border: 1.5px solid #d4d4d4; }
+.neu-card .neu-btn--primary, .neu-dialog .neu-btn--primary { background: #111; border-color: #111; color: #fff; box-shadow: 0 8px 18px -8px rgba(0,0,0,.55); }
+.neu-card .neu-btn--primary:hover:not(:disabled) { background: #2b2b2b; box-shadow: 0 10px 22px -8px rgba(0,0,0,.6); }
+.neu-card .neu-btn--primary:active:not(:disabled) { box-shadow: inset 4px 4px 10px #000; }
+.neu-card .neu-btn[aria-pressed="true"], .neu-card .neu-btn[aria-checked="true"] { border-color: #111; }
+
+/* Cabecera negra */
+.app-header { --bg: #1c1c1c; --sh-dark: #000; --sh-light: #2c2c2c; --ink: #fff; --ink-soft: #b8b8b8; --accent: #fff;
+  background: #0f0f0f; color: #fff; box-shadow: 0 10px 24px -12px rgba(0,0,0,.6); }
+.app-header__title { font-size: clamp(1.15rem, 2.8vw, 1.75rem); font-weight: 800; }
+.app-header .score-box { background: #fff; box-shadow: none; }
+.app-header .score-box__value { color: #111; font-size: 2rem; }
+.app-header .score-box__label, .app-header .score-box__max { color: #555; }
+.app-header .week-tab { background: #1c1c1c; color: #fff; box-shadow: none; border: 1px solid #333; }
+.app-header .week-tab[aria-selected="true"] { background: #fff; color: #111; border-color: #fff; }
+.app-header .week-tab[aria-selected="true"] .week-tab__t { color: #333; }
+.app-header :focus-visible { outline-color: #fff; }
+@media (max-width: 40rem) { .app-header__title { font-size: 1rem; } .app-header .score-box__value { font-size: 1.2rem; } }
+
+/* Portada de cada semana */
+.week-intro.neu-card { position: relative; overflow: hidden; background: #111; border-color: #111; color: #fff; padding-right: min(34%, 16rem); min-height: 12rem; }
+.week-intro .eyebrow { color: #bbb; }
+.week-intro h2 { font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 800; line-height: 1.15; }
+.week-intro .text-soft { color: #cfcfcf; }
+.week-intro::before { display: block; font-size: 3.6rem; font-weight: 800; line-height: 1; margin-bottom: .75rem; -webkit-text-stroke: 1.5px #fff; color: transparent; }
+.week-intro::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: min(32%, 15rem); background-size: cover; background-position: center 25%;
+  filter: grayscale(1) contrast(1.05); -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%); mask-image: linear-gradient(90deg, transparent, #000 35%); }
+[data-week="1"] .week-intro::before { content: "01"; } [data-week="1"] .week-intro::after { background-image: url("../assets/alegria_01.jpg?v=3"); }
+[data-week="2"] .week-intro::before { content: "02"; } [data-week="2"] .week-intro::after { background-image: url("../assets/sorpresa_02.jpg?v=3"); }
+[data-week="3"] .week-intro::before { content: "03"; } [data-week="3"] .week-intro::after { background-image: url("../assets/ira_03.jpg?v=3"); }
+[data-week="4"] .week-intro::before { content: "04"; } [data-week="4"] .week-intro::after { background-image: url("../assets/miedo_05.jpg?v=3"); }
+@media (max-width: 40rem) { .week-intro.neu-card { padding-right: 1.25rem; } .week-intro::after { width: 45%; opacity: .25; } }
+
+/* Tipografía, instrucciones y progreso */
+.activity-title { font-size: clamp(1.4rem, 3.5vw, 1.9rem); font-weight: 800; letter-spacing: -.02em; }
+.activity-instructions { margin-bottom: .75rem; font-size: 1.05rem; color: var(--ink); }
+.steps { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; padding: 0; list-style: none; counter-reset: step; }
+.steps li { counter-increment: step; display: flex; align-items: center; gap: .45rem; padding: .3rem .8rem .3rem .35rem; border: 1.5px solid #d4d4d4; border-radius: 999px; font-size: .8rem; font-weight: 700; }
+.neu-card .steps li { border-color: color-mix(in srgb, var(--ink) 20%, transparent); }
+.steps li::before { content: counter(step); display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: .72rem; }
+.dots { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .75rem; padding: 0; list-style: none; }
+.dot { flex: 1 1 0; max-width: 2.4rem; min-width: .6rem; height: .5rem; border-radius: 99px; background: color-mix(in srgb, var(--ink) 15%, transparent); }
+.dot--now { background: var(--ink); }
+.dot--ok { background: var(--ok); }
+.dot--err { background: var(--err); }
+.dot--half { background: linear-gradient(90deg, var(--ok) 50%, var(--err) 50%); }
+.level-note, .round-bar { font-size: .9rem; }
+
+/* Correcciones en verde y rojo (se conservan los iconos para daltonismo) */
+.neu-card .neu-btn.is-correct { border-color: var(--ok); outline: 3px solid var(--ok); background: var(--ok-soft); color: #0d3d1e; }
+.neu-card .neu-btn.is-wrong { border-color: var(--err); outline: 3px solid var(--err); background: var(--err-soft); color: #5c1212; }
+.neu-btn.is-correct::after { background: var(--ok); } .neu-btn.is-wrong::after { background: var(--err); }
+.feedback--ok { background: var(--ok-soft); color: #0d4a24; border-left: 6px solid var(--ok); box-shadow: none; animation: pop .35s ease-out; }
+.feedback--err { background: var(--err-soft); color: #6d1515; border-left: 6px solid var(--err); box-shadow: none; animation: pop .35s ease-out; }
+.feedback--ok::before { color: var(--ok); } .feedback--err::before { color: var(--err); }
+.drop-zone.is-wrong { border-color: var(--err); background: rgba(198,40,40,.22); }
+@keyframes pop { from { transform: scale(.97); opacity: .3; } }
+
+/* Rostros con más presencia */
+.face-card .face-layer { overflow: hidden; border-radius: 12px; box-shadow: 0 0 0 2px #111; }
+.smile-card__img .face-img, .smile-card__img .face-comp, .flashcard > .face-img, .escape__face > .face-img, .dubbing-context__face .face-img { box-shadow: 0 0 0 2px #111; }
+.face-caption { left: 8px; right: 8px; bottom: 8px; background: rgba(0,0,0,.82); color: #fff; font-size: .9rem; border-radius: 0 0 12px 12px; }
+.flashcard { position: relative; }
+.flashcard[data-label]::after { content: attr(data-label); position: absolute; left: 12px; right: 12px; bottom: 12px; padding: .35rem; background: rgba(0,0,0,.82); color: #fff; font-weight: 800; text-align: center; border-radius: 0 0 12px 12px; }
+
+/* Rompecabezas: zonas sin etiquetas que tapen la cara; solo se marcan al arrastrar o fallar */
+.drop-zone { border-color: rgba(255,255,255,.35); }
+.drop-zone::after { display: none; }
+
+/* Resumen final */
+.ring { --pct: 0; display: grid; place-items: center; width: 9rem; height: 9rem; margin: 1rem auto; border-radius: 50%;
+  background: conic-gradient(var(--ok) calc(var(--pct) * 1%), color-mix(in srgb, var(--err) 75%, transparent) 0); }
+.ring span { display: grid; place-items: center; width: 7rem; height: 7rem; border-radius: 50%; background: var(--bg); font-size: 1.7rem; font-weight: 800; }
+
+/* Escape room: ambiente oscuro */
+[data-activity="a12"].neu-card { --bg: #151515; --sh-dark: #000; --sh-light: #262626; --ink: #f5f5f5; --ink-soft: #bdbdbd; --accent: #fff; --ok: #3ecf74; --err: #ff6b6b; --ok-soft: #12301d; --err-soft: #3a1616;
+  background: radial-gradient(ellipse at 50% 0%, #2a2a2a, #0d0d0d 70%); border-color: #000; color: var(--ink); }
+[data-activity="a12"] .eyebrow { color: #bbb; }
+[data-activity="a12"] .neu-btn { background: #1f1f1f; color: #fff; border-color: #444; }
+[data-activity="a12"] .neu-btn--primary { background: #fff; color: #111; border-color: #fff; }
+[data-activity="a12"] .neu-btn[aria-pressed="true"] { background: #fff; color: #111; }
+[data-activity="a12"] .neu-btn.is-correct { background: var(--ok-soft); color: #d9ffe6; }
+[data-activity="a12"] .feedback--ok { color: #c9f7d9; } [data-activity="a12"] .feedback--err { color: #ffd0d0; } [data-activity="a12"] .feedback--warn { color: #ffe7b0; }
+[data-activity="a12"] .lock { width: 3rem; height: 3rem; border: 1.5px solid #444; box-shadow: none; }
+[data-activity="a12"] .lock svg { width: 1.5rem; height: 1.5rem; }
+[data-activity="a12"] .lock.is-current { border-color: #fff; color: #fff; }
+[data-activity="a12"] .lock.is-open { border-color: var(--ok); color: var(--ok); animation: unlock .6s ease-out; }
+@keyframes unlock { 40% { transform: scale(1.3) rotate(-12deg); } }
+@media (max-width: 30rem) { [data-activity="a12"] .lock { width: 2.3rem; height: 2.3rem; } [data-activity="a12"] .locks { gap: .35rem; } }
+/* Las sombras se definen en :root; en la sala oscura hay que redefinirlas o salen con halo blanco. */
+[data-activity="a12"] { --raised: 0 10px 24px -10px #000; --raised-sm: 0 6px 14px -8px #000; --inset: inset 0 3px 10px #000; --inset-sm: inset 0 2px 8px #000; }

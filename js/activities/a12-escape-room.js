@@ -313,12 +313,12 @@ export function mount(root) {
     rounds: BUILDERS.length,
     maxScore: BUILDERS.length,
     noun: 'Sala',
-    instructions:
-      'Seis salas, seis cerraduras. Cada puerta se abre resolviendo un enigma que <strong>combina emociones</strong>: fusiones en un mismo rostro, secuencias, códigos o situaciones. ' +
-      'Puedes reintentar sin límite, pero solo puntúa abrir la cerradura <em>a la primera y sin pista</em>.',
+    instructions: 'Resuelve los seis enigmas para salir.',
+    steps: ['Investiga', 'Responde', 'Abre'],
   });
 
   let actors = [];
+  shell.setSummaryNote(() => 'Puerta final abierta: has superado las seis salas.');
 
   shell.onRound((i) => {
     if (i === 0) actors = pickActors(BUILDERS.length);

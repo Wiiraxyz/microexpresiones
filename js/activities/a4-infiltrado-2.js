@@ -33,10 +33,8 @@ export function mount(root) {
     id,
     rounds: A.rounds,
     maxScore: A.rounds * INFILTRATED,
-    instructions:
-      'Entre doce rostros neutros se infiltrarán <strong>dos cambios de expresión</strong>, de dos emociones distintas y en momentos distintos. ' +
-      'La dificultad se <strong>adapta a ti</strong>: si identificas las dos emociones dos veces seguidas los cambios serán más tenues y breves. ' +
-      'Cuando creas haberlos visto, pulsa <strong>«Pausar / Detectar»</strong> e indica qué emociones fueron.',
+    instructions: 'Descubre las dos emociones infiltradas.',
+    steps: ['Observa', 'Pausa', 'Responde'],
   });
 
   let stair;

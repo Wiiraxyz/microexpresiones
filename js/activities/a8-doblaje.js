@@ -24,10 +24,8 @@ export function mount(root) {
     rounds: DUBBING_SCENES.length,
     maxScore: DUBBING_SCENES.length * POINTS_OK,
     noun: 'Situación',
-    instructions:
-      'Observa la situación y escribe, en primera persona, <strong>lo que piensa y siente el personaje</strong> y por qué. ' +
-      'Describe su estado mental <em>sin implicarte emocionalmente</em> (empatía cognitiva). Después compara con las respuestas de referencia ' +
-      'y valora con honestidad tu respuesta: ambas opciones suman puntos.',
+    instructions: 'Escribe qué piensa el personaje.',
+    steps: ['Escribe', 'Compara', 'Valórate'],
   });
 
   let scenes = [];

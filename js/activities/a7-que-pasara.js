@@ -22,9 +22,8 @@ export function mount(root) {
     rounds: FUTURE_SCENES.length,
     maxScore: FUTURE_SCENES.length,
     noun: 'Escena',
-    instructions:
-      'Se reproducirá una escena breve que se <strong>pausará sobre la expresión de la persona</strong>. ' +
-      'Identifica su emoción y elige qué es <strong>más probable que haga a continuación</strong>.',
+    instructions: 'Elige qué hará probablemente la persona.',
+    steps: ['Reproduce', 'Interpreta', 'Elige'],
   });
 
   let scenes = [];

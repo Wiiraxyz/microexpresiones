@@ -26,9 +26,8 @@ export function mount(root) {
     rounds: ROUNDS,
     maxScore: ROUNDS,
     noun: 'Par',
-    instructions:
-      'Cada par muestra a una persona expresando una misma emoción. En una tarjeta la expresión es <strong>genuina</strong> y en la otra está <strong>simulada</strong>. ' +
-      'En cada par cambian la persona y la emoción. Selecciona la genuina y pulsa <strong>Confirmar</strong>.',
+    instructions: 'Elige la expresión genuina.',
+    steps: ['Compara', 'Elige', 'Confirma'],
   });
 
   let plan = [];

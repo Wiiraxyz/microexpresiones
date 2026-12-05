@@ -41,10 +41,8 @@ export function mount(root) {
     rounds: EMOTION_KEYS.length,
     maxScore: EMOTION_KEYS.length,
     noun: 'Emoción',
-    instructions:
-      'Arrastra las piezas (cejas, ojos y boca) hasta la cara para formar la emoción indicada y pulsa <strong>Comprobar</strong>. ' +
-      'También puedes pulsar una pieza para colocarla. Elige una pieza en <em>cada</em> región: si una región no se mueve en esa emoción, escoge la pieza «neutra». ' +
-      'Cuenta como acierto la emoción resuelta <em>a la primera y sin pista</em>.',
+    instructions: 'Forma la emoción indicada con las piezas.',
+    steps: ['Elige piezas', 'Coloca', 'Comprueba'],
   });
 
   let order = shuffle(EMOTION_KEYS);

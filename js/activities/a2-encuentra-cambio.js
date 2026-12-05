@@ -22,9 +22,8 @@ export function mount(root) {
     rounds: TRIALS,
     maxScore: TRIALS,
     noun: 'Vídeo',
-    instructions:
-      'Se reproduce un vídeo <strong>ralentizado (0,25×)</strong> de un rostro neutro. En algún momento aparecerá un cambio muy breve. ' +
-      'Pulsa <strong>«¡Detectado!»</strong> mientras lo veas (o inmediatamente después). Pulsar antes de que aparezca cuenta como falsa alarma.',
+    instructions: 'Pulsa «¡Detectado!» en cuanto veas cambiar la cara.',
+    steps: ['Reproduce', 'Observa', 'Detecta'],
   });
 
   let plan = [];

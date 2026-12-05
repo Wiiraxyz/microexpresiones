@@ -34,10 +34,8 @@ export function mount(root) {
     id,
     rounds: A.rounds,
     maxScore: A.rounds,
-    instructions:
-      'Observa la rejilla de rostros neutros. Uno de ellos <strong>cambiará de forma sutil y gradual</strong>: la expresión aparece y se desvanece con suavidad. ' +
-      'La dificultad se <strong>adapta a ti</strong>: si aciertas dos veces seguidas el cambio se hace más tenue y breve; si fallas, más visible. ' +
-      'Cuando vuelva la calma, haz clic en la cara que cambió.',
+    instructions: 'Haz clic en la cara que cambió.',
+    steps: ['Observa', 'Espera', 'Elige'],
   });
 
   let emotions = [];

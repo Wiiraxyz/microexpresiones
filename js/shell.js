@@ -8,7 +8,7 @@
 import { addScore, getScore, registerActivity, resetScore, subscribe } from './state.js';
 import { button, h } from './ui.js';
 
-export function createShell(root, { id, rounds, maxScore, instructions, noun = 'Ronda' }) {
+export function createShell(root, { id, rounds, maxScore, instructions, steps = [], noun = 'Ronda' }) {
   registerActivity(id, maxScore);
 
   let round = 0;
@@ -17,6 +17,18 @@ export function createShell(root, { id, rounds, maxScore, instructions, noun = '
   let roundHandler = () => {};
   let summaryNote = null; // la actividad puede añadir una línea al resumen final (p. ej. nivel adaptativo)
   const disposers = new Set();
+  const earned = []; // puntos conseguidos en cada ronda
+  const perRound = maxScore / rounds;
+  const dots = Array.from({ length: rounds }, () => h('li', { class: 'dot' }));
+  const progress = h('ol', { class: 'dots', 'aria-hidden': 'true' }, ...dots);
+
+  /** Un punto por ronda: verde = acierto completo, rojo = fallo, mitad = parcial. */
+  const resultOf = (i) => ((earned[i] ?? 0) >= perRound ? 'ok' : earned[i] ? 'half' : 'err');
+  const paintDots = () =>
+    dots.forEach((dot, i) => {
+      const done = finished || i < round || (i === round && settled);
+      dot.className = `dot${done ? ` dot--${resultOf(i)}` : i === round ? ' dot--now' : ''}`;
+    });
 
   const roundLabel = h('span');
   const scoreLabel = h('span');
@@ -26,7 +38,9 @@ export function createShell(root, { id, rounds, maxScore, instructions, noun = '
   const summary = h('div', { class: 'activity-summary neu-inset', hidden: true });
 
   root.replaceChildren(
-    h('p', { class: 'activity-instructions', html: instructions }),
+    h('p', { class: 'activity-instructions' }, instructions),
+    h('ol', { class: 'steps' }, ...steps.map((step) => h('li', {}, step))),
+    progress,
     h('div', { class: 'round-bar' }, roundLabel, scoreLabel),
     stage,
     feedback,
@@ -80,6 +94,8 @@ export function createShell(root, { id, rounds, maxScore, instructions, noun = '
     say();
     setActions();
     refreshBar();
+    earned[round] = 0;
+    paintDots();
     roundHandler(round);
   };
 
@@ -93,10 +109,13 @@ export function createShell(root, { id, rounds, maxScore, instructions, noun = '
     const score = getScore(id);
     const pct = Math.round((score / maxScore) * 100);
     const extra = summaryNote?.();
+    paintDots();
+    const hits = earned.filter((_, i) => resultOf(i) === 'ok').length;
     summary.replaceChildren(
       h('p', { class: 'summary__title' }, 'Actividad completada'),
+      h('div', { class: 'ring', style: `--pct:${pct}` }, h('span', {}, `${pct} %`)),
       h('p', { class: 'summary__figure' }, `${score} / ${maxScore}`),
-      h('p', { class: 'summary__note' }, `${pct}% de aciertos. Puedes repetir la actividad para entrenar de nuevo.`),
+      h('p', { class: 'summary__note' }, `${hits} rondas acertadas · ${rounds - hits} por mejorar`),
       extra && h('p', { class: 'summary__note summary__extra' }, extra),
       button('Repetir actividad', { variant: 'primary', onClick: api.start }),
     );
@@ -114,8 +133,15 @@ export function createShell(root, { id, rounds, maxScore, instructions, noun = '
     /** Línea opcional del resumen final: `fn()` devuelve un texto (o null). */
     setSummaryNote: (fn) => (summaryNote = fn),
     /** Marca la ronda como resuelta; a partir de aquí suspender no la reabre. */
-    settle: () => (settled = true),
-    award: (points = 1) => addScore(id, points),
+    settle: () => {
+      settled = true;
+      queueMicrotask(paintDots); // los puntos pueden sumarse justo después
+    },
+    award: (points = 1) => {
+      earned[round] = (earned[round] ?? 0) + points;
+      addScore(id, points);
+      if (settled) paintDots();
+    },
     start: () => {
       clearTimers();
       round = 0;
